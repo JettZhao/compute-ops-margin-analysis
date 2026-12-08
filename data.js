@@ -1,5 +1,283 @@
 // 匿名化行业基准数据与测算参数配置（2025-2026中国AI算力市场参考口径）
 
+const GLOSSARY_TERMS = {
+  "CapEx": {
+    full: "Capital Expenditure（资本性支出）",
+    cat: "财务术语",
+    def: "企业用于购买服务器、GPU 显卡、交换机、建机房等长期固定资产的一次性大额投入，需按年限计提折旧。"
+  },
+  "CAPEX": {
+    full: "Capital Expenditure（资本性支出）",
+    cat: "财务术语",
+    def: "企业用于购买服务器、GPU 显卡、交换机、建机房等长期固定资产的一次性大额投入，需按年限计提折旧。"
+  },
+  "OpEx": {
+    full: "Operating Expense（运营性支出）",
+    cat: "财务术语",
+    def: "日常维持集群运转的持续性费用，如电费、机柜租金、带宽费、运维人工及按量外采算力的费用。"
+  },
+  "OPEX": {
+    full: "Operating Expense（运营性支出）",
+    cat: "财务术语",
+    def: "日常维持集群运转的持续性费用，如电费、机柜租金、带宽费、运维人工及按量外采算力的费用。"
+  },
+  "GMV": {
+    full: "Gross Merchandise Volume（总交易流水）",
+    cat: "财务术语",
+    def: "算力平台向终端客户收取的全部交易总额（含需分给机房或投资人的部分），即总额法下的营收分母。"
+  },
+  "CAC": {
+    full: "Customer Acquisition Cost（获客成本）",
+    cat: "商业术语",
+    def: "每获取一个付费客户所花费的营销投放、销售人力、渠道返点及免费体验金（Free Credits）成本。"
+  },
+  "DSO": {
+    full: "Days Sales Outstanding（应收账款周转天数）",
+    cat: "财务术语",
+    def: "服务交付后平均需要多少天才能收回现金。DSO 越长，垫付上游机房/电费的资金占用和利息成本越高。"
+  },
+  "TCO": {
+    full: "Total Cost of Ownership（总拥有成本）",
+    cat: "财务术语",
+    def: "硬件采购价 + 3–5 年内的电费、机柜托管、网络、运维与维护等全生命周期总支出。"
+  },
+  "MECE": {
+    full: "Mutually Exclusive, Collectively Exhaustive",
+    cat: "分析框架",
+    def: "“相互独立、完全穷尽”的结构化拆解原则：分类之间不重叠，且合在一起覆盖全部可能场景。"
+  },
+  "SLA": {
+    full: "Service Level Agreement（服务等级协议）",
+    cat: "运营术语",
+    def: "向客户承诺的可用性（如 99.9%）、延迟上限与故障赔付标准；违约通常需按比例扣减服务费。"
+  },
+  "MaaS": {
+    full: "Model as a Service（模型即服务）",
+    cat: "AI 商业",
+    def: "直接将部署好的大模型封装成标准化 API（按 Token 计费）对外售卖，用户无需管理底层 GPU。"
+  },
+  "Serverless": {
+    full: "无服务器弹性架构",
+    cat: "云原生",
+    def: "按实际调用量秒级自动扩缩容、无请求时自动缩容至 0 不占卡计费的弹性部署形态。"
+  },
+  "Burst": {
+    full: "Bursting（突发波峰溢出扩容）",
+    cat: "调度运营",
+    def: "客户自有集群在流量尖峰被撑满时，将超出部分的请求瞬时溢出到第三方弹性算力池承接的机制。"
+  },
+  "Token": {
+    full: "词元（大模型计费与推理最小单位）",
+    cat: "大模型",
+    def: "文本经分词后的基本单元（中文约 1 个汉字 ≈ 1.3–1.8 Token，英文约 1 个单词 ≈ 1.3 Token）。"
+  },
+  "KV Cache": {
+    full: "Key-Value Cache（键值缓存）",
+    cat: "推理加速",
+    def: "大模型推理时缓存历史上下文的中间注意力计算结果，可避免多轮对话与相同前缀的重复 Prefill 计算。"
+  },
+  "PD 分离": {
+    full: "Prefill / Decode Disaggregation（预填充与解码分离）",
+    cat: "推理加速",
+    def: "将算力密集的 Prefill 阶段与显存带宽密集的 Decode 阶段拆到不同 GPU 节点运行，消除相互阻塞，显著提升吞吐。"
+  },
+  "PD分离": {
+    full: "Prefill / Decode Disaggregation（预填充与解码分离）",
+    cat: "推理加速",
+    def: "将算力密集的 Prefill 阶段与显存带宽密集的 Decode 阶段拆到不同 GPU 节点运行，消除相互阻塞，显著提升吞吐。"
+  },
+  "Prefill": {
+    full: "预填充阶段（首字计算）",
+    cat: "推理加速",
+    def: "大模型一次性并行读取整个输入 Prompt 并生成首个输出 Token 的阶段，属于【算力密集型】计算。"
+  },
+  "Decode": {
+    full: "解码生成阶段（逐字吐出）",
+    cat: "推理加速",
+    def: "大模型逐个 Token 自回归生成回复的阶段，每吐 1 个字都要把整网权重从显存读一遍，属于【显存带宽密集型】。"
+  },
+  "TTFT": {
+    full: "Time To First Token（首字延迟）",
+    cat: "推理指标",
+    def: "用户发出请求到屏幕上吐出第一个字的时间，直接决定交互体感，头部大厂通常要求严控在 1 秒以内。"
+  },
+  "TPOT": {
+    full: "Time Per Output Token（单字生成耗时）",
+    cat: "推理指标",
+    def: "首字之后平均每生成 1 个输出 Token 的间隔时间（毫秒），决定流式输出“打字机”的流畅速度。"
+  },
+  "Goodput": {
+    full: "达标有效吞吐（SLA-Compliant Throughput）",
+    cat: "推理指标",
+    def: "在严格满足 TTFT 与 TPOT 延迟红线前提下的真实有效吞吐量，比单纯跑分吞吐更具商业变现意义。"
+  },
+  "Continuous Batching": {
+    full: "连续批处理（动态组批）",
+    cat: "推理加速",
+    def: "在推理过程中随时将已完成请求踢出、立刻插入新请求补位，避免传统静态批处理“等最慢请求”造成的 GPU 空等。"
+  },
+  "Chunked Prefill": {
+    full: "分块预填充",
+    cat: "推理加速",
+    def: "把超长 Prompt 切成小块与 Decode 交错执行，防止一条超长输入卡死同一张卡上其他用户的实时生成。"
+  },
+  "FP8": {
+    full: "8-bit Floating Point（8位浮点量化）",
+    cat: "推理加速",
+    def: "将模型权重与计算从 16 位压缩至 8 位浮点，显存占用减半且 Hopper 架构原生算力翻倍，几乎无精度损失。"
+  },
+  "W4A8": {
+    full: "Weight 4-bit / Activation 8-bit 混合量化",
+    cat: "推理加速",
+    def: "权重压缩至 4 比特、激活保持 8 比特的量化方案，大幅降低显存带宽压力，显著提升 Decode 并发吞吐。"
+  },
+  "INT4": {
+    full: "4-bit Integer（4位整数量化）",
+    cat: "推理加速",
+    def: "将模型参数压缩至 4 比特整数（如 AWQ/GPTQ），可把显存占用压至原版的 1/4，适合中小卡跑大模型。"
+  },
+  "BF16": {
+    full: "Brain Floating Point 16（16位脑浮点）",
+    cat: "大模型",
+    def: "大模型训练与原生推理的基准精度格式，精度稳健但显存占用是 FP8 的 2 倍、INT4 的 4 倍。"
+  },
+  "MoE": {
+    full: "Mixture of Experts（混合专家架构）",
+    cat: "大模型",
+    def: "总参数极大（如 671B）但每次推理仅激活其中一小部分专家参数的架构，高显存占用、低单次计算量。"
+  },
+  "MTP": {
+    full: "Multi-Token Prediction（多词元预测）",
+    cat: "推理加速",
+    def: "模型一次前向传播同时预测多个后续 Token 并并行验证的加速机制（DeepSeek-V3/R1 原生支持）。"
+  },
+  "Speculative": {
+    full: "Speculative Decoding（投机解码）",
+    cat: "推理加速",
+    def: "用极快的小草稿模型先猜几个词，再由大模型一次并行校验，在不改变输出分布的前提下提速 1.3x–1.8x。"
+  },
+  "CoT": {
+    full: "Chain of Thought（长思考链推理）",
+    cat: "大模型",
+    def: "如 R1 类模型先输出数千字内部思考过程再给答案的模式，输出 Token 暴增，极度消耗 Decode 带宽。"
+  },
+  "PUE": {
+    full: "Power Usage Effectiveness（电能利用效率）",
+    cat: "机房基建",
+    def: "机房总耗电 ÷ IT 设备耗电。PUE = 1.32 意味着服务器每用 1 度电，空调和配电还要多耗 0.32 度电，越接近 1 越省电。"
+  },
+  "HBM3e": {
+    full: "High Bandwidth Memory 3E（高带宽显存）",
+    cat: "硬件架构",
+    def: "H200 搭载的最新堆叠高带宽显存（单卡 141GB、4.8 TB/s 带宽），直接决定大模型 Decode 吐字速度上限。"
+  },
+  "HBM3": {
+    full: "High Bandwidth Memory 3（第三代高带宽显存）",
+    cat: "硬件架构",
+    def: "H20 / H100 搭载的数据中心级高带宽显存（H20 单卡 96GB、3.6 TB/s），远高于消费卡 GDDR6X 的 1 TB/s。"
+  },
+  "IB": {
+    full: "InfiniBand（无限带宽高速互联网络）",
+    cat: "集群网络",
+    def: "超低延迟、400G/800G 高吞吐的数据中心互联网络，是多机多卡分布式推理与大模型训练的核心通信底座。"
+  },
+  "RDMA": {
+    full: "Remote Direct Memory Access（远程直接内存访问）",
+    cat: "集群网络",
+    def: "绕过 CPU 直接在两台服务器的内存/显存之间高速传数据的技术，用于加速跨节点 KV Cache 传输与权重分发。"
+  },
+  "NVLink": {
+    full: "NVIDIA 高速卡间直连总线",
+    cat: "硬件架构",
+    def: "英伟达数据中心卡（H20/H200）专属的 900 GB/s 卡间高速互联，远快于消费卡 4090 的 PCIe 通道。"
+  },
+  "PCIe": {
+    full: "Peripheral Component Interconnect Express",
+    cat: "硬件架构",
+    def: "通用主板扩展总线（消费级 4090/5090 依赖它做多卡通信），带宽远低于 NVLink，是大模型跨卡并行瓶颈。"
+  },
+  "NVMe": {
+    full: "Non-Volatile Memory Express（高速固态存储协议）",
+    cat: "硬件架构",
+    def: "超高读写速度的本地 SSD 阵列，用于在机房本地缓存百 GB 大模型权重与分层 KV Cache，加速秒级冷启动。"
+  },
+  "MIG": {
+    full: "Multi-Instance GPU（硬件级多实例切片）",
+    cat: "调度虚拟化",
+    def: "英伟达硬件级切卡技术，可将 1 张大显存数据中心卡硬隔离成多个独立小 GPU 实例，实现多租户安全混部。"
+  },
+  "MPS": {
+    full: "Multi-Process Service（多进程并发共享）",
+    cat: "调度虚拟化",
+    def: "允许多个推理进程并发共享同一张 GPU 的 SM 计算单元与显存，提升碎片任务下的真实算力利用率。"
+  },
+  "SM": {
+    full: "Streaming Multiprocessor（流式多处理器）",
+    cat: "硬件架构",
+    def: "GPU 内部执行并行计算的核心计算阵列；SM 利用率反映显卡核心真正在干活的时间比例。"
+  },
+  "SRE": {
+    full: "Site Reliability Engineering（站点可靠性工程）",
+    cat: "运维管理",
+    def: "负责智算集群稳定性、故障自愈、监控告警与容量规划的工程团队；“单名 SRE 管卡数”直接决定人工成本。"
+  },
+  "AIOps": {
+    full: "AI for IT Operations（智能自动化运维）",
+    cat: "运维管理",
+    def: "用自动化脚本与算法自动巡检慢卡、隔离故障 GPU 并秒级漂移任务，替代低效的机房驻场人工救火。"
+  },
+  "XID": {
+    full: "NVIDIA GPU 硬件/驱动错误代码",
+    cat: "运维管理",
+    def: "显卡发生显存 ECC 故障、掉卡或总线异常时系统上报的诊断码，AIOps 通过监听关键 XID 实现秒级摘除故障机。"
+  },
+  "TDP": {
+    full: "Thermal Design Power（热设计功耗）",
+    cat: "硬件架构",
+    def: "单张 GPU 在高负载下的标称散热功耗（如 H20 约 300–400W），用于测算机柜功率密度与年度电费。"
+  },
+  "Power Cap": {
+    full: "GPU 动态功耗封顶",
+    cat: "节能降本",
+    def: "通过驱动接口在低谷闲置期主动限制 GPU 最高功耗上限，可削减 30%–45% 的空载待机电费。"
+  },
+  "BGP": {
+    full: "Border Gateway Protocol（多线融合带宽）",
+    cat: "网络工程",
+    def: "联通电信/联通/移动多运营商的高质量公网带宽，价格较贵但跨网延迟低，集中采购可显著压降 API 出向流量费。"
+  },
+  "TLS": {
+    full: "Transport Layer Security（HTTPS 加密传输）",
+    cat: "网络工程",
+    def: "API 请求的加密握手协议；在边缘网关就近终止 TLS 可显著降低公网延迟与中心机房转发开销。"
+  },
+  "Webhook": {
+    full: "事件回调通知接口",
+    cat: "调度系统",
+    def: "上游闲时机房在收回显卡前 30–60 秒主动向调度平台推送的预警消息，用于触发请求排空与无感漂移。"
+  },
+  "CANN": {
+    full: "华为昇腾异构计算架构（对标 CUDA）",
+    cat: "国产算力",
+    def: "昇腾 NPU 的底层算子与驱动软件栈，在 910B/910C 上跑开源大模型需针对 CANN 做推理加速算子适配。"
+  },
+  "MindIE": {
+    full: "华为昇腾大模型推理引擎",
+    cat: "国产算力",
+    def: "面向昇腾 910B/910C 的高性能大模型推理加速套件，类似英伟达生态下的 TensorRT-LLM / SGLang。"
+  },
+  "NCCL": {
+    full: "NVIDIA Collective Communications Library",
+    cat: "集群网络",
+    def: "英伟达多卡/多机集合通信库，新机房并网压测必跑 NCCL AllReduce 带宽测试以揪出慢卡与坏网卡。"
+  },
+  "FlashMLA": {
+    full: "多头潜在注意力高效算子（DeepSeek 开源）",
+    cat: "推理加速",
+    def: "针对 DeepSeek MLA 架构在 Hopper GPU 上深度手写的底层融合内核，大幅压缩长上下文推理显存访存开销。"
+  }
+};
+
 const BENCHMARK_DATA = {
   // 顶部 MECE 3×2 六格毛利卡片（A1–C2）的点击公式展开与参数溯源审计数据
   // tagType: "sourced" (有公开数据来源) | "estimated" (行业经验预估) | "target" (需运营努力达成)

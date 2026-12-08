@@ -2119,6 +2119,75 @@ input[type="range"] {
   gap: 10px;
 }
 
+/* 专业名词悬浮提示（Glossary Tooltip） */
+.term-tip {
+  border-bottom: 1.25px dashed color-mix(in srgb, var(--cyan) 72%, transparent);
+  cursor: help;
+  padding-bottom: 0.5px;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.term-tip:hover {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+}
+
+.glossary-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 320px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+  font-size: 12.5px;
+  line-height: 1.5;
+  transition: opacity 0.12s ease;
+}
+
+.glossary-tooltip.hidden {
+  display: none;
+}
+
+.gt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.gt-term {
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--cyan);
+}
+
+.gt-cat {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.gt-full {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+
+.gt-def {
+  color: var(--text);
+  font-size: 12.2px;
+}
+
 /* Responsive */
 @media (max-width: 1060px) {
   .kpi-grid,

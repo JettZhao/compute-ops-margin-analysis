@@ -131,6 +131,7 @@
     `;
 
     drawer.classList.remove("hidden");
+    enhanceGlossary(drawer);
     document.getElementById("closeAuditBtn").addEventListener("click", () => renderKpiAudit(null));
   }
 
@@ -163,6 +164,7 @@
         <p>${node.risks}</p>
       </div>
     `;
+    enhanceGlossary(el);
   }
 
   document.querySelectorAll(".chain-node").forEach((btn) => {
@@ -1203,6 +1205,7 @@
         document.querySelector(".ops-playbook-section").scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+    enhanceGlossary(box);
   }
 
   document.querySelectorAll("#tornadoMetricToggle button").forEach((btn) => {
@@ -1312,7 +1315,133 @@
     `
       )
       .join("");
+    enhanceGlossary(bannerEl);
+    enhanceGlossary(gridEl);
   }
+
+  // -------------------------
+  // 10. 专业名词自动识别与悬浮解释引擎（支持静态文本 + 动态抽屉/面板）
+  // -------------------------
+  const glossaryKeys = Object.keys(GLOSSARY_TERMS).sort((a, b) => b.length - a.length);
+  const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // 对纯英文缩写增加词边界，避免误命中普通英文单词片段；含中文或空格的术语直接匹配
+  const termPattern = new RegExp(
+    glossaryKeys
+      .map((k) => (/^[A-Za-z0-9]+$/.test(k) ? `\\b${escapeReg(k)}\\b` : escapeReg(k)))
+      .join("|"),
+    "g"
+  );
+
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "SVG", "OPTION", "SELECT", "INPUT", "TEXTAREA", "A"]);
+
+  function enhanceGlossary(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        let p = node.parentElement;
+        while (p && p !== root.parentElement) {
+          if (SKIP_TAGS.has(p.tagName) || p.classList.contains("term-tip")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          p = p.parentElement;
+        }
+        termPattern.lastIndex = 0;
+        return termPattern.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+
+    const textNodes = [];
+    let cur;
+    while ((cur = walker.nextNode())) textNodes.push(cur);
+
+    textNodes.forEach((tn) => {
+      const text = tn.nodeValue;
+      termPattern.lastIndex = 0;
+      let lastIdx = 0;
+      let match;
+      const frag = document.createDocumentFragment();
+      let replaced = false;
+
+      while ((match = termPattern.exec(text)) !== null) {
+        const matched = match[0];
+        if (!GLOSSARY_TERMS[matched]) continue;
+        replaced = true;
+        if (match.index > lastIdx) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+        }
+        const span = document.createElement("span");
+        span.className = "term-tip";
+        span.dataset.term = matched;
+        span.textContent = matched;
+        frag.appendChild(span);
+        lastIdx = match.index + matched.length;
+      }
+
+      if (replaced) {
+        if (lastIdx < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        }
+        tn.parentNode.replaceChild(frag, tn);
+      }
+    });
+  }
+
+  const tooltipEl = document.getElementById("glossaryTooltip");
+
+  function showGlossaryTooltip(target) {
+    const term = target.dataset.term;
+    const info = GLOSSARY_TERMS[term];
+    if (!info) return;
+
+    tooltipEl.innerHTML = `
+      <div class="gt-head">
+        <span class="gt-term">${term}</span>
+        <span class="gt-cat">${info.cat}</span>
+      </div>
+      <div class="gt-full">${info.full}</div>
+      <div class="gt-def">${info.def}</div>
+    `;
+    tooltipEl.classList.remove("hidden");
+    tooltipEl.setAttribute("aria-hidden", "false");
+
+    const rect = target.getBoundingClientRect();
+    const tw = tooltipEl.offsetWidth;
+    const th = tooltipEl.offsetHeight;
+    const margin = 10;
+
+    let left = rect.left + rect.width / 2 - tw / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tw - margin, left));
+
+    let top = rect.top - th - 9;
+    if (top < margin) {
+      top = rect.bottom + 9;
+    }
+
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.top = `${top}px`;
+  }
+
+  function hideGlossaryTooltip() {
+    tooltipEl.classList.add("hidden");
+    tooltipEl.setAttribute("aria-hidden", "true");
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const tip = e.target.closest && e.target.closest(".term-tip");
+    if (tip) {
+      showGlossaryTooltip(tip);
+    }
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    const tip = e.target.closest && e.target.closest(".term-tip");
+    if (tip) {
+      hideGlossaryTooltip();
+    }
+  });
+
+  window.addEventListener("scroll", hideGlossaryTooltip, { passive: true });
 
   // -------------------------
   // 启动初始化
@@ -1325,4 +1454,5 @@
   bindSimulatorEvents();
   updateSimulator();
   renderOpsPlaybook();
+  enhanceGlossary(document.querySelector("main"));
 })();
