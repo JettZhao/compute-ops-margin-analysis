@@ -1062,6 +1062,14 @@ body {
   gap: 20px;
 }
 
+.bw-anatomy-panel {
+  margin-top: 20px;
+}
+
+.bw-table td {
+  line-height: 1.55;
+}
+
 .panel-header {
   display: flex;
   flex-direction: column;

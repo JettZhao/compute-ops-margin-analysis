@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-clean" />
+  <link rel="stylesheet" href="styles.css?v=20261208-bw3" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -496,6 +496,65 @@
           </div>
         </article>
       </div>
+
+      <!-- 新增：三层网络与带宽成本归属专项拆解（机房自带带宽 vs 内网IB vs 平台网关带宽） -->
+      <div class="panel bw-anatomy-panel">
+        <div class="panel-head-inline">
+          <div>
+            <h3 style="margin-bottom:3px;">专项拆解：算力机房的「三层网络/带宽」到底谁承担？（2025–2026 IDC 行业惯例与报价参考）</h3>
+            <p class="mini-note" style="margin:0;">区分「机房内网 IB 硬件」「机房托管自带公网带宽」与「运营方中心调度网关带宽」，避免将三者混为一谈</p>
+          </div>
+          <span class="pill pill-cyan">核心工程真相：纯文本 Token 极省公网带宽，卖容器/多模态才吃大带宽</span>
+        </div>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="data-table bw-table">
+            <thead>
+              <tr>
+                <th>网络层级</th>
+                <th>具体是什么（物理形态）</th>
+                <th>国内市场真实价格参考</th>
+                <th>不同场景带宽消耗差异</th>
+                <th>行业主流由谁承担？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--violet);">第一层：机房内网算力互联</strong><br><span class="mini-note">东西向 · 服务器间组网</span></td>
+                <td>400G/800G IB 网卡、IB/RoCE 交换机、光模块与高速线缆（不连外网）</td>
+                <td><strong>一次性硬件 CapEx</strong>：占节点总投资约 <strong>10%–12%</strong>（如 1,500 万节点约 150–180 万），无月流量费</td>
+                <td>满血 671B MoE 跨机并行与 PD 分离极度依赖；单卡小模型推理可降配普通万兆网</td>
+                <td><strong>100% 由资方 / 原机房承担</strong>（属点亮集群必备固定资产，产权归出资方）</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--cyan);">第二层：机房本地公网带宽</strong><br><span class="mini-note">南北向 · 机柜托管自带出口</span></td>
+                <td>机房自建或租机柜时标配/增购的电信/联通单线或 BGP 互联网出口带宽</td>
+                <td>
+                  • 机柜常自带 30M–100M 基础带宽<br>
+                  • <strong>单线 100M 独享</strong>：¥1,500–3,000/月；<strong>1G</strong>：¥1.5–3万/月<br>
+                  • <strong>多线 BGP 100M</strong>：¥4,000–8,000/月；<strong>1G</strong>：¥4–8万/月（周边/西部园区约 5–7 折，常用 95 峰值计费）
+                </td>
+                <td>
+                  • <strong>卖文本 Token（极省）</strong>：88卡 H20 满载吐字仅 <strong>~2–5 Mbps</strong>，机柜自带百兆带宽绰绰有余！<br>
+                  • <strong>卖弹性容器 / 文生视频（极重）</strong>：用户频繁拉几十 GB 镜像、传数据集或吐高清视频，需扩容至 1G+ 带宽
+                </td>
+                <td>
+                  • <strong>闲时并网</strong>：复用企业机房原有包月沉没带宽，<strong>运营方 0 新增费用</strong><br>
+                  • <strong>代运营模式 A（净收益分成，最主流）</strong>：随电费/机柜从总流水先扣再按 70/30 分（即共担）<br>
+                  • <strong>代运营模式 B（毛流水包干）</strong>：标配百兆归资方，因容器业务<strong>超额增容的 BGP 带宽</strong>归运营方或单扣
+                </td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--emerald);">第三层：运营方平台网关与分发流量</strong><br><span class="mini-note">平台全局共享 OpEx</span></td>
+                <td>运营方统一 API 域名网关（多线 BGP 接入、鉴权计费）、跨机房 SD-WAN 专线、中心仓下发百 GB 模型权重的云流量费</td>
+                <td><strong>平台可变 OpEx</strong>：架构优化后（本地 NVMe 缓存权重 + 数据面边缘直出）仅占流水 <strong>0.8%–2.0%</strong>；若未做缓存公网裸拉权重可达 4%–6%</td>
+                <td>模型高频热更新、跨 20+ 异构机房路由转发及公网中小 B 零散流式调用时产生</td>
+                <td><strong>100% 由运营方自己承担</strong>（挂在平台自身云账号下，服务于全网所有接入机房的公共平台成本）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- Section 4: 核心利润引擎 —— 向头部大模型厂商批发 Token -->
@@ -844,7 +903,7 @@
   <!-- 全局专业名词悬浮解释气泡 -->
   <div id="glossaryTooltip" class="glossary-tooltip hidden" role="tooltip" aria-hidden="true"></div>
 
-  <script src="data.js?v=20261208-clean"></script>
-  <script src="app.js?v=20261208-clean"></script>
+  <script src="data.js?v=20261208-bw3"></script>
+  <script src="app.js?v=20261208-bw3"></script>
 </body>
 </html>
