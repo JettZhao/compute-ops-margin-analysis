@@ -936,87 +936,108 @@
     const pickVal = (r) => (isProfit ? r.grossProfitWan : r.grossMarginPct);
 
     // -----------------------------------------
-    // 环节 01：算力建池与供给商务（拿卡成本 / 分成与电价）
+    // 环节 01：算力建池、商务与机房接入（拿卡成本/分成 + 一次性接入实施人天）
     // -----------------------------------------
     if (state.supplyMode === "idle") {
       const highBuy = clamp(state.idleBuyRatio + 15, 30, 78);
       const lowBuy = clamp(state.idleBuyRatio - 12, 30, 78);
-      const lowR = computeEconomics({ ...state, idleBuyRatio: highBuy });
-      const highR = computeEconomics({ ...state, idleBuyRatio: lowBuy });
+      const lowR = computeEconomics({
+        ...state,
+        idleBuyRatio: highBuy,
+        onboardingCostWan: Math.min(60, state.onboardingCostWan * 1.8)
+      });
+      const highR = computeEconomics({
+        ...state,
+        idleBuyRatio: lowBuy,
+        onboardingCostWan: Math.max(0, Math.round(state.onboardingCostWan * 0.3))
+      });
       tests.push({
         stageId: "sourcing",
         step: "01",
-        name: "算力建池与供给采购（闲时峰谷拿卡折扣）",
+        name: "算力建池、商务与机房接入（闲时拿卡折扣 · 一次性接入人天）",
         ctrlType: "external",
         ctrlLabel: "内外博弈",
-        baseText: `${state.idleBuyRatio}% 市场价`,
-        lowText: `拿卡涨至 ${highBuy}%`,
-        highText: `峰谷竞价压至 ${lowBuy}%`,
+        baseText: `${state.idleBuyRatio}%拿卡 · 实施${state.onboardingCostWan}万`,
+        lowText: `拿卡${highBuy}% + 驻场实施翻倍`,
+        highText: `拿卡${lowBuy}% + 一键并网降70%`,
         lowVal: pickVal(lowR),
         highVal: pickVal(highR)
       });
     } else if (state.supplyMode === "investor") {
       const lowShare = clamp(state.operatorShare - 8, 15, 45);
       const highShare = clamp(state.operatorShare + 8, 15, 45);
-      const lowR = computeEconomics({ ...state, operatorShare: lowShare });
-      const highR = computeEconomics({ ...state, operatorShare: highShare });
+      const lowR = computeEconomics({
+        ...state,
+        operatorShare: lowShare,
+        onboardingCostWan: Math.min(60, state.onboardingCostWan * 1.8)
+      });
+      const highR = computeEconomics({
+        ...state,
+        operatorShare: highShare,
+        onboardingCostWan: Math.max(0, Math.round(state.onboardingCostWan * 0.3))
+      });
       tests.push({
         stageId: "sourcing",
         step: "01",
-        name: "算力建池与供给商务（投资人分润条款 & 非保底底线）",
+        name: "算力建池、商务与机房接入（投资人分润 · 一次性实施人天）",
         ctrlType: "external",
         ctrlLabel: "内外博弈",
-        baseText: `纯分润 ${state.operatorShare}%`,
-        lowText: `分成压至 ${lowShare}%`,
-        highText: `台阶分润提至 ${highShare}%`,
+        baseText: `分润${state.operatorShare}% · 实施${state.onboardingCostWan}万`,
+        lowText: `分成${lowShare}% + 驻场实施翻倍`,
+        highText: `分成${highShare}% + 自动化实施降70%`,
         lowVal: pickVal(lowR),
         highVal: pickVal(highR)
       });
     } else {
-      const lowR = computeEconomics({ ...state, electricityPrice: 0.90 });
-      const highR = computeEconomics({ ...state, electricityPrice: 0.38 });
+      const lowR = computeEconomics({
+        ...state,
+        electricityPrice: 0.90,
+        onboardingCostWan: Math.min(60, state.onboardingCostWan * 1.8)
+      });
+      const highR = computeEconomics({
+        ...state,
+        electricityPrice: 0.38,
+        onboardingCostWan: Math.max(0, Math.round(state.onboardingCostWan * 0.3))
+      });
       tests.push({
         stageId: "sourcing",
         step: "01",
-        name: "算力建池与绿电选址（硬件采购与西部绿电电价）",
+        name: "算力建池、选址与机房接入（绿电电价 · 一次性实施人天）",
         ctrlType: "external",
         ctrlLabel: "内外博弈",
-        baseText: `电价 ¥${Number(state.electricityPrice).toFixed(2)}/度`,
-        lowText: "东部商电 ¥0.90",
-        highText: "西部绿电 ¥0.38",
+        baseText: `¥${Number(state.electricityPrice).toFixed(2)}/度 · 实施${state.onboardingCostWan}万`,
+        lowText: "商电¥0.90 + 重驻场实施",
+        highText: "绿电¥0.38 + 标准化实施",
         lowVal: pickVal(lowR),
         highVal: pickVal(highR)
       });
     }
 
     // -----------------------------------------
-    // 环节 02：集群并网与基建质检（慢卡木桶效应 + 出口带宽集采 + 权重本地缓存）
-    // 慢卡木桶可拉低有效吞吐 15%，权重本地缓存+带宽集采可省 40% 带宽费
+    // 环节 02：基建能效、网络与硬件质检（慢卡木桶剔除 + 权重本地缓存 + 出口带宽 + 功耗封顶）
     // -----------------------------------------
     const slowCardRes =
       state.monetizationMode === "token" || state.monetizationMode === "maas"
         ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 1.0, 3.2) })
         : computeEconomics({ ...state, utilization: clamp(state.utilization - 8, 35, 95) });
-    const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03 + baseRes.annualOnboardingWan * 0.8;
+    const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03;
     const low02Gp = slowCardRes.grossProfitWan - badBwPenaltyWan;
     const low02Gm = slowCardRes.recognizedRevenueWan > 0 ? (low02Gp / slowCardRes.recognizedRevenueWan) * 100 : 0;
 
     const goodBwSavedWan =
-      baseRes.poolGrossRevenueWan * 0.02 +
-      baseRes.annualOnboardingWan * 0.7 +
-      baseRes.idcOpexWan * (state.supplyMode === "self" ? 0.15 : 0);
+      baseRes.poolGrossRevenueWan * 0.02 + baseRes.idcOpexWan * (state.supplyMode === "self" ? 0.15 : 0);
     const high02Gp = baseRes.grossProfitWan + goodBwSavedWan;
     const high02Gm = baseRes.recognizedRevenueWan > 0 ? (high02Gp / baseRes.recognizedRevenueWan) * 100 : 0;
 
     tests.push({
       stageId: "onboarding",
       step: "02",
-      name: "集群并网与基建质检（一次性接入实施 · 慢卡剔除 · 带宽缓存）",
+      name: "基建能效、网络与硬件质检（慢卡剔除 · 权重缓存 · 出口带宽）",
       ctrlType: "internal",
       ctrlLabel: "内部强可控",
-      baseText: `实施 ${state.onboardingCostWan}万`,
-      lowText: "驻场实施翻倍 + 慢卡降速15%",
-      highText: "一键自动化并网 + 慢卡清零",
+      baseText: "标准基线",
+      lowText: "慢卡降速15% + 公网重复拉权重",
+      highText: "慢卡清零 + 带宽集采压至≤2%",
       lowVal: isProfit ? low02Gp : low02Gm,
       highVal: isProfit ? high02Gp : high02Gm
     });
