@@ -45,27 +45,35 @@
         <strong>企业弹性卡时</strong> 与 <strong>头部大模型厂商 Token 批发（波峰兜底 / 价差套利）</strong> 之间重构毛利天花板。
       </p>
 
-      <!-- 核心毛利基准条 -->
+      <!-- 核心毛利基准条（支持统一口径一键切换） -->
+      <div class="kpi-toolbar">
+        <span class="kpi-toolbar-label">以下 4 张卡片已对齐同一统计口径：</span>
+        <div class="kpi-basis-toggle" id="heroBasisToggle">
+          <button type="button" data-basis="gross" class="active">统一总额法 (Gross)</button>
+          <button type="button" data-basis="net">统一净额法 (Net)</button>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">对照组 · 传统重资产裸金属转租</div>
-          <div class="kpi-value muted">15% – 25%</div>
-          <div class="kpi-sub">100% 表内折旧 · 易陷价格战</div>
+          <div class="kpi-value muted" id="heroKpi0">15% – 25%</div>
+          <div class="kpi-sub" id="heroSub0">总额法 · 100%表内折旧（无净额法）</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">方向一 · 闲时聚合 + 弹性卡时</div>
-          <div class="kpi-value cyan">28% – 42%</div>
-          <div class="kpi-sub">总额法口径 · 净额法可达 60%–75%</div>
+          <div class="kpi-value cyan" id="heroKpi1">28% – 42%</div>
+          <div class="kpi-sub" id="heroSub1">总额法（全流水） · 切换净额法为 60%–75%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">方向二 · 1–2千万投资人代运营</div>
-          <div class="kpi-value violet">45% – 68%</div>
-          <div class="kpi-sub">管理费+分润净额口径（剔除硬件折旧）</div>
+          <div class="kpi-value violet" id="heroKpi2">22% – 35%</div>
+          <div class="kpi-sub" id="heroSub2">总额法（全流水） · 切换净额法为 55%–78%</div>
         </div>
         <div class="kpi-card highlight-card">
           <div class="kpi-label">方向三 · 开源加速 → 模型厂商批发Token</div>
-          <div class="kpi-value emerald">38% – 58%</div>
-          <div class="kpi-sub">加速倍率 2x+ 驱动非线性毛利跃升</div>
+          <div class="kpi-value emerald" id="heroKpi3">38% – 58%</div>
+          <div class="kpi-sub" id="heroSub3">总额法（全流水） · 加速倍率 2x+ 驱动跃升</div>
         </div>
       </div>
 

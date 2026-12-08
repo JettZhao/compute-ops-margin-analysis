@@ -24,6 +24,37 @@
   });
 
   // -------------------------
+  // 1.5 顶部 KPI 统一口径切换（总额法 / 净额法）
+  // -------------------------
+  const heroBasisData = {
+    gross: [
+      { val: "15% – 25%", sub: "总额法 · 100%表内折旧（无净额法）" },
+      { val: "28% – 42%", sub: "总额法（全流水） · 净额法为 60%–75%" },
+      { val: "22% – 35%", sub: "总额法（全流水） · 净额法为 55%–78%" },
+      { val: "38% – 58%", sub: "总额法（全流水） · 加速倍率 2x+ 驱动跃升" }
+    ],
+    net: [
+      { val: "15% – 25%", sub: "自持重资产不适用净额法（仍为总额口径）" },
+      { val: "60% – 75%", sub: "净额法（仅计平台抽成） · 总额法 28%–42%" },
+      { val: "55% – 78%", sub: "净额法（管理费+分润） · 总额法 22%–35%" },
+      { val: "65% – 82%", sub: "净额法（软件加速留存） · 总额法 38%–58%" }
+    ]
+  };
+
+  document.querySelectorAll("#heroBasisToggle button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const basis = btn.dataset.basis;
+      document.querySelectorAll("#heroBasisToggle button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      heroBasisData[basis].forEach((item, idx) => {
+        document.getElementById(`heroKpi${idx}`).textContent = item.val;
+        document.getElementById(`heroSub${idx}`).textContent = item.sub;
+      });
+    });
+  });
+
+  // -------------------------
   // 2. 价值链交互拆解
   // -------------------------
   function renderInspector(nodeId) {
