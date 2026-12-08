@@ -45,9 +45,9 @@
         <strong>企业弹性卡时</strong> 与 <strong>头部大模型厂商 Token 批发（波峰兜底 / 价差套利）</strong> 之间重构毛利天花板。
       </p>
 
-      <!-- 核心毛利基准条（直接并列展示总额法与净额法双口径） -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
+      <!-- 核心毛利基准条（直接并列展示总额法与净额法双口径，点击展开公式与参数溯源） -->
+      <div class="kpi-grid" id="heroKpiGrid">
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="baremetal">
           <div class="kpi-label">对照组 · 传统重资产裸金属转租</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
@@ -59,10 +59,13 @@
               <span class="kpi-num-sub muted">不适用（自持）</span>
             </div>
           </div>
-          <div class="kpi-sub">100% 表内折旧 · 易陷价格战</div>
-        </div>
+          <div class="kpi-sub">
+            <span>100% 表内折旧 · 易陷价格战</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
 
-        <div class="kpi-card">
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="idle_elastic">
           <div class="kpi-label">方向一 · 闲时聚合 + 弹性卡时</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
@@ -74,10 +77,13 @@
               <span class="kpi-num-sub cyan">60% – 75%</span>
             </div>
           </div>
-          <div class="kpi-sub">4–5 折拿闲时卡 · 跨机房潮汐复用</div>
-        </div>
+          <div class="kpi-sub">
+            <span>4–5 折拿闲时卡 · 潮汐复用</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
 
-        <div class="kpi-card">
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="investor_coop">
           <div class="kpi-label">方向二 · 1–2千万投资人代运营</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
@@ -89,10 +95,13 @@
               <span class="kpi-num-sub violet">55% – 78%</span>
             </div>
           </div>
-          <div class="kpi-sub">硬件折旧归资金方 · 严禁刚性保底</div>
-        </div>
+          <div class="kpi-sub">
+            <span>硬件折旧归资金方 · 忌保底</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
 
-        <div class="kpi-card highlight-card">
+        <button class="kpi-card kpi-clickable highlight-card" type="button" data-kpi="token_wholesale">
           <div class="kpi-label">方向三 · 开源加速 → 模型厂商批发Token</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
@@ -104,8 +113,16 @@
               <span class="kpi-num-sub emerald">65% – 82%</span>
             </div>
           </div>
-          <div class="kpi-sub">加速倍率 2x+ 驱动非线性毛利跃升</div>
-        </div>
+          <div class="kpi-sub">
+            <span>加速倍率 2x+ 驱动跃升</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 点击顶部 4 张毛利卡片后展开的：公式推演与参数数据溯源审计抽屉 -->
+      <div id="kpiAuditDrawer" class="audit-drawer hidden" aria-live="polite">
+        <!-- JS 动态渲染 -->
       </div>
 
       <!-- 财务确认口径提示条 -->

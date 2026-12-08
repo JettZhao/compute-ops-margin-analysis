@@ -24,6 +24,107 @@
   });
 
   // -------------------------
+  // 1.5 顶部 4 张 KPI 卡片点击展开公式与参数数据溯源审计抽屉
+  // -------------------------
+  let activeKpiAudit = null;
+
+  function renderKpiAudit(kpiId) {
+    const drawer = document.getElementById("kpiAuditDrawer");
+    const buttons = document.querySelectorAll("#heroKpiGrid .kpi-clickable");
+
+    if (!kpiId || activeKpiAudit === kpiId) {
+      activeKpiAudit = null;
+      drawer.classList.add("hidden");
+      drawer.innerHTML = "";
+      buttons.forEach((b) => {
+        b.classList.remove("active");
+        const hint = b.querySelector(".kpi-click-hint");
+        if (hint) hint.textContent = "查公式与溯源 ▾";
+      });
+      return;
+    }
+
+    const item = BENCHMARK_DATA.kpiAudits[kpiId];
+    if (!item) return;
+    activeKpiAudit = kpiId;
+
+    buttons.forEach((b) => {
+      const isMatch = b.dataset.kpi === kpiId;
+      b.classList.toggle("active", isMatch);
+      const hint = b.querySelector(".kpi-click-hint");
+      if (hint) hint.textContent = isMatch ? "收起详情 ▴" : "查公式与溯源 ▾";
+    });
+
+    const tagClassMap = {
+      sourced: "prov-sourced",
+      estimated: "prov-estimated",
+      target: "prov-target"
+    };
+
+    const rowsHtml = item.params
+      .map(
+        (p) => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td style="white-space:nowrap;font-weight:700;">${p.value}</td>
+        <td><span class="prov-badge ${tagClassMap[p.tagType]}">${p.tagLabel}</span></td>
+        <td style="color:var(--text-muted);">${p.source}</td>
+      </tr>
+    `
+      )
+      .join("");
+
+    drawer.innerHTML = `
+      <div class="audit-header">
+        <div>
+          <h3>${item.title} · 毛利计算公式与参数溯源审计</h3>
+          <div class="audit-unit-base">${item.unitBase}</div>
+        </div>
+        <div class="audit-header-actions">
+          <span class="formula-tag tag-gross">总额法 ${item.grossRange}</span>
+          <span class="formula-tag tag-net">净额法 ${item.netRange}</span>
+          <button type="button" class="audit-close-btn" id="closeAuditBtn">收起 ✕</button>
+        </div>
+      </div>
+
+      <div class="audit-formulas">
+        <div class="audit-formula-box">${item.grossFormula}</div>
+        <div class="audit-formula-box">${item.netFormula}</div>
+      </div>
+
+      <div class="audit-caveat">${item.caveat}</div>
+
+      <div class="audit-legend">
+        <strong>参数可信度属性标注：</strong>
+        <span class="prov-badge prov-sourced">有数据来源</span><span>市场公开报价 / 上市财报 / 基准测试</span>
+        <span class="prov-badge prov-estimated">行业预估</span><span>一级市场与运维工程经验值</span>
+        <span class="prov-badge prov-target">需努力做到</span><span>决定毛利能否达标的核心运营目标</span>
+      </div>
+
+      <div class="audit-table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>计算参数</th>
+              <th>代入基准值</th>
+              <th>数据属性</th>
+              <th>数据来源 / 预估依据 / 运营达成要求</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+
+    drawer.classList.remove("hidden");
+    document.getElementById("closeAuditBtn").addEventListener("click", () => renderKpiAudit(null));
+  }
+
+  document.querySelectorAll("#heroKpiGrid .kpi-clickable").forEach((btn) => {
+    btn.addEventListener("click", () => renderKpiAudit(btn.dataset.kpi));
+  });
+
+  // -------------------------
   // 2. 价值链交互拆解
   // -------------------------
   function renderInspector(nodeId) {
