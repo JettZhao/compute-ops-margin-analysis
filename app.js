@@ -5,8 +5,9 @@
 
   const state = {
     activeNode: "supply_idle",
-    activePreset: "token_coop",
-    ...BENCHMARK_DATA.presets.token_coop
+    activeCellKey: "investor__token",
+    regime: "normal", // "normal" | "stress"
+    ...BENCHMARK_DATA.meceMatrix.cells["investor__token"].config
   };
 
   // -------------------------
@@ -663,32 +664,86 @@
 
     document.getElementById("resClusterScale").textContent = `${res.spec.shortName} · ${res.numServers} 台 / ${res.totalCards} 卡`;
 
+    syncMeceMatrixHighlight();
     renderWaterfall(res);
     renderHeatmap();
     renderDynamicTornado(res);
   }
 
-  function initPresets() {
-    const bar = document.getElementById("presetBar");
-    bar.innerHTML = Object.entries(BENCHMARK_DATA.presets)
-      .map(
-        ([key, p]) =>
-          `<button type="button" class="preset-btn ${key === state.activePreset ? "active" : ""}" data-preset="${key}">${
-            p.label
-          }</button>`
-      )
-      .join("");
+  function applyMeceCell(cellKey, regime) {
+    const cell = BENCHMARK_DATA.meceMatrix.cells[cellKey];
+    if (!cell) return;
+    state.activeCellKey = cellKey;
+    state.regime = regime || state.regime;
+    Object.assign(state, cell.config);
 
-    document.getElementById("presetDesc").textContent = BENCHMARK_DATA.presets[state.activePreset].desc;
+    if (state.regime === "stress") {
+      // 统一叠加压力测试冲击：利用率跌至 52%、Token 价打 65 折 / 卡时打 78 折、加速受限于 1.5x、电价升至 0.78、闲时拿卡成本升至 58%
+      state.utilization = 52;
+      state.tokenPricePerM = +(Math.max(2.2, cell.config.tokenPricePerM * 0.65)).toFixed(1);
+      state.cardPriceDiscount = Math.max(68, cell.config.cardPriceDiscount - 18);
+      state.accelMultiplier = cell.config.monetizationMode === "token" ? Math.min(cell.config.accelMultiplier, 1.5) : 1.0;
+      state.idleBuyRatio = Math.min(72, cell.config.idleBuyRatio + 10);
+      state.electricityPrice = 0.78;
+    }
 
-    bar.querySelectorAll(".preset-btn").forEach((btn) => {
+    const stressTag =
+      state.regime === "stress"
+        ? " 【已叠加极端压力工况：利用率降至 52% · 价格战折价 -30% · 加速受限 · 高电价】"
+        : "";
+    document.getElementById("presetDesc").textContent = cell.desc + stressTag;
+    updateSimulator();
+  }
+
+  function syncMeceMatrixHighlight() {
+    const currentKey = `${state.supplyMode}__${state.monetizationMode}`;
+    state.activeCellKey = currentKey;
+    document.querySelectorAll("#meceMatrixGrid .mece-cell").forEach((el) => {
+      el.classList.toggle("active", el.dataset.cell === currentKey);
+    });
+    document.querySelectorAll("#regimeGroup button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.regime === state.regime);
+    });
+  }
+
+  function initMeceMatrix() {
+    const grid = document.getElementById("meceMatrixGrid");
+    const m = BENCHMARK_DATA.meceMatrix;
+
+    let html = `<div class="mece-corner">供给来源 \\ 变现路径</div>`;
+    m.cols.forEach((c) => {
+      html += `<div class="mece-col-head"><strong>${c.label}</strong><span>${c.sub}</span></div>`;
+    });
+
+    m.rows.forEach((r) => {
+      html += `<div class="mece-row-head"><strong>${r.code}. ${r.label}</strong><span>${r.sub}</span></div>`;
+      m.cols.forEach((c) => {
+        const key = `${r.id}__${c.id}`;
+        const cell = m.cells[key];
+        html += `
+          <button type="button" class="mece-cell ${key === state.activeCellKey ? "active" : ""}" data-cell="${key}">
+            <div class="mece-cell-top">
+              <span class="mece-cell-code">${cell.code}</span>
+              <span class="mece-cell-title">${cell.title}</span>
+            </div>
+            <div class="mece-cell-tag">${cell.tagline}</div>
+          </button>
+        `;
+      });
+    });
+
+    grid.innerHTML = html;
+    document.getElementById("presetDesc").textContent = m.cells[state.activeCellKey].desc;
+
+    grid.querySelectorAll(".mece-cell").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const key = btn.dataset.preset;
-        state.activePreset = key;
-        Object.assign(state, BENCHMARK_DATA.presets[key]);
-        bar.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.getElementById("presetDesc").textContent = BENCHMARK_DATA.presets[key].desc;
-        updateSimulator();
+        applyMeceCell(btn.dataset.cell, state.regime);
+      });
+    });
+
+    document.querySelectorAll("#regimeGroup button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyMeceCell(`${state.supplyMode}__${state.monetizationMode}`, btn.dataset.regime);
       });
     });
   }
@@ -697,6 +752,8 @@
     document.querySelectorAll("#supplyModeGroup button").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.supplyMode = btn.dataset.val;
+        const matched = BENCHMARK_DATA.meceMatrix.cells[`${state.supplyMode}__${state.monetizationMode}`];
+        if (matched) document.getElementById("presetDesc").textContent = matched.desc;
         updateSimulator();
       });
     });
@@ -704,6 +761,8 @@
     document.querySelectorAll("#monetizationModeGroup button").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.monetizationMode = btn.dataset.val;
+        const matched = BENCHMARK_DATA.meceMatrix.cells[`${state.supplyMode}__${state.monetizationMode}`];
+        if (matched) document.getElementById("presetDesc").textContent = matched.desc;
         updateSimulator();
       });
     });
@@ -1030,7 +1089,7 @@
   renderInspector(state.activeNode);
   renderDirections();
   renderAccelChart();
-  initPresets();
+  initMeceMatrix();
   bindSimulatorEvents();
   updateSimulator();
   renderOpsPlaybook();

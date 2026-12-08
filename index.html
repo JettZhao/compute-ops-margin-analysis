@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-src" />
+  <link rel="stylesheet" href="styles.css?v=20261208-mece" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -446,11 +446,26 @@
         <p class="section-desc">自由切换供给模式、变现路径、硬件选型与财务口径，实时推演运营方毛利率与投资人回本周期。</p>
       </div>
 
-      <!-- 一键场景预设 -->
-      <div class="preset-bar" id="presetBar">
-        <!-- JS 动态渲染 -->
+      <!-- MECE 3×2 商业模式场景矩阵 + 独立市场工况开关 -->
+      <div class="mece-matrix-panel panel">
+        <div class="mece-header">
+          <div>
+            <h3 style="margin:0 0 3px;font-size:15.5px;">MECE 场景矩阵（供给模式 3 类 × 变现路径 2 类 = 6 种完整商业组合）</h3>
+            <div class="mini-note">相互独立、完全穷尽：先在下方 3×2 矩阵选中一种商业组合，再按需叠加右侧「市场压力工况」测试抗压底线</div>
+          </div>
+          <div class="regime-switch-wrap">
+            <span class="regime-label">叠加市场工况：</span>
+            <div class="seg-control regime-control" id="regimeGroup">
+              <button type="button" data-regime="normal" class="active">常态经营工况</button>
+              <button type="button" data-regime="stress">极端压力（价格战 -30% · 利用率 52%）</button>
+            </div>
+          </div>
+        </div>
+        <div id="meceMatrixGrid" class="mece-grid">
+          <!-- JS 动态渲染 3×2 MECE 矩阵 -->
+        </div>
+        <div class="preset-desc" id="presetDesc" style="margin:12px 0 0;"></div>
       </div>
-      <div class="preset-desc" id="presetDesc"></div>
 
       <div class="sim-layout">
         <!-- 左侧参数控制 -->
@@ -665,7 +680,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208-src"></script>
-  <script src="app.js?v=20261208-src"></script>
+  <script src="data.js?v=20261208-mece"></script>
+  <script src="app.js?v=20261208-mece"></script>
 </body>
 </html>

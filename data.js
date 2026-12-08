@@ -717,71 +717,138 @@ const BENCHMARK_DATA = {
     }
   },
 
-  // 一键场景预设
-  presets: {
-    token_coop: {
-      label: "1500万代运营 → 批发Token",
-      desc: "投资人出资 1,500 万建 H20 推理节点，部署自研加速引擎向头部模型厂商批发 Token（波峰承接+差价套利）",
-      supplyMode: "investor",
-      monetizationMode: "token",
-      hardware: "h20",
-      investmentWan: 1500,
-      utilization: 78,
-      accelMultiplier: 2.4,
-      tokenPricePerM: 5.8,
-      cardPriceDiscount: 95,
-      operatorShare: 30,
-      idleBuyRatio: 48,
-      electricityPrice: 0.52,
-      accountingMethod: "gross"
-    },
-    idle_elastic: {
-      label: "闲时聚合 → 企业弹性卡时",
-      desc: "轻资产接入多家企业闲时 4090/5090 算力（按市场价 48% 拿卡），调度成弹性算力卖给 AI 企业",
-      supplyMode: "idle",
-      monetizationMode: "gpu_hour",
-      hardware: "rtx4090",
-      investmentWan: 1200,
-      utilization: 72,
-      accelMultiplier: 1.0,
-      tokenPricePerM: 4.8,
-      cardPriceDiscount: 92,
-      operatorShare: 30,
-      idleBuyRatio: 48,
-      electricityPrice: 0.65,
-      accountingMethod: "gross"
-    },
-    idle_token_arb: {
-      label: "闲时聚合 + 加速 → 极致套利",
-      desc: "用低价闲时算力 + 2.3x 推理加速引擎，向模型厂商供应波峰 Token，验证最高毛利天花板",
-      supplyMode: "idle",
-      monetizationMode: "token",
-      hardware: "h20",
-      investmentWan: 1500,
-      utilization: 80,
-      accelMultiplier: 2.3,
-      tokenPricePerM: 4.8,
-      cardPriceDiscount: 95,
-      operatorShare: 30,
-      idleBuyRatio: 46,
-      electricityPrice: 0.50,
-      accountingMethod: "gross"
-    },
-    price_war: {
-      label: "压力测试：Token跌价 + 低利用",
-      desc: "模拟 API 价格战导致批发价跌至 ¥3.2/百万Token、利用率下滑至 52%，检验毛利与回本底线",
-      supplyMode: "investor",
-      monetizationMode: "token",
-      hardware: "h20",
-      investmentWan: 1500,
-      utilization: 52,
-      accelMultiplier: 1.5,
-      tokenPricePerM: 3.2,
-      cardPriceDiscount: 78,
-      operatorShare: 28,
-      idleBuyRatio: 58,
-      electricityPrice: 0.80,
-      accountingMethod: "gross"
+  // MECE 3×2 商业模式场景矩阵（供给模式 3 类 × 变现路径 2 类，相互独立、完全穷尽）
+  meceMatrix: {
+    rows: [
+      { id: "idle", code: "A", label: "多机房闲时聚合", sub: "零CapEx · 轻资产" },
+      { id: "investor", code: "B", label: "1–2千万投资人代运营", sub: "表外购卡 · 托管分润" },
+      { id: "self", code: "C", label: "对照：自购重资产", sub: "100%表内折旧" }
+    ],
+    cols: [
+      { id: "gpu_hour", num: "1", label: "变现路径 1 · 企业弹性 GPU 卡时", sub: "靠调度软件赚弹性与潮汐差价" },
+      { id: "token", num: "2", label: "变现路径 2 · 开源加速 → 模型厂商批发 Token", sub: "靠推理加速倍率把卡时转化为高产值 Token" }
+    ],
+    cells: {
+      "idle__gpu_hour": {
+        code: "A1",
+        title: "闲时聚合 → 弹性卡时",
+        tagline: "4–5折拿闲时卡，切分按量售卖",
+        desc: "【A1 轻资产调度型】零 CapEx 聚合多家企业闲时 4090/5090 算力（按市场价 48% 采购），通过弹性调度切分售卖给 AI 企业。",
+        config: {
+          supplyMode: "idle",
+          monetizationMode: "gpu_hour",
+          hardware: "rtx4090",
+          investmentWan: 1200,
+          utilization: 74,
+          accelMultiplier: 1.0,
+          tokenPricePerM: 4.8,
+          cardPriceDiscount: 94,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.60,
+          accountingMethod: "gross"
+        }
+      },
+      "idle__token": {
+        code: "A2",
+        title: "闲时聚合 → 加速批发 Token",
+        tagline: "低价拿卡 + 加速倍率 · 毛利天花板",
+        desc: "【A2 极致套利型】用低价闲时 H20 算力池 + 2.3x 自研推理加速引擎，承接头部模型厂商波峰 Token 订单，实现最高总额法毛利。",
+        config: {
+          supplyMode: "idle",
+          monetizationMode: "token",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 80,
+          accelMultiplier: 2.3,
+          tokenPricePerM: 5.0,
+          cardPriceDiscount: 95,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.52,
+          accountingMethod: "gross"
+        }
+      },
+      "investor__gpu_hour": {
+        code: "B1",
+        title: "投资人代运营 → 弹性卡时",
+        tagline: "检验纯卡时能否撑起资金方回本",
+        desc: "【B1 代运营基础型】1,500 万投资人共建 H20 集群，纯靠企业弹性 GPU 卡时出租，重点观察资金方回本周期是否过长。",
+        config: {
+          supplyMode: "investor",
+          monetizationMode: "gpu_hour",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 76,
+          accelMultiplier: 1.0,
+          tokenPricePerM: 5.0,
+          cardPriceDiscount: 96,
+          operatorShare: 25,
+          idleBuyRatio: 48,
+          electricityPrice: 0.52,
+          accountingMethod: "gross"
+        }
+      },
+      "investor__token": {
+        code: "B2",
+        title: "投资人代运营 → 加速批发 Token",
+        tagline: "加速提产值 · 缩短资金方回本至~32月",
+        desc: "【B2 代运营飞轮型】投资人出资 1,500 万建 H20 推理节点，平台部署 2.4x 推理加速向头部模型厂商批发 Token，兼顾资金方回本与平台高净额毛利。",
+        config: {
+          supplyMode: "investor",
+          monetizationMode: "token",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 78,
+          accelMultiplier: 2.4,
+          tokenPricePerM: 5.8,
+          cardPriceDiscount: 95,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.52,
+          accountingMethod: "gross"
+        }
+      },
+      "self__gpu_hour": {
+        code: "C1",
+        title: "自购重资产 → 弹性卡时",
+        tagline: "传统算力租赁基准对照组",
+        desc: "【C1 传统重资产对照】自有资金投入 1,500 万购置 H20 集群并全额计提表内折旧，靠 GPU 卡时出租回血，直观对比重资产与轻资产毛利差。",
+        config: {
+          supplyMode: "self",
+          monetizationMode: "gpu_hour",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 78,
+          accelMultiplier: 1.0,
+          tokenPricePerM: 5.0,
+          cardPriceDiscount: 96,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.55,
+          accountingMethod: "gross"
+        }
+      },
+      "self__token": {
+        code: "C2",
+        title: "自购重资产 → 加速批发 Token",
+        tagline: "自有硬件靠软件加速突破毛利上限",
+        desc: "【C2 自建 Token 工厂】自有资金建设 H20 推理集群并叠加 2.4x 推理加速引擎批发 Token，验证软件加速如何把重资产毛利从 20% 拉升至 40%+。",
+        config: {
+          supplyMode: "self",
+          monetizationMode: "token",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 80,
+          accelMultiplier: 2.4,
+          tokenPricePerM: 5.6,
+          cardPriceDiscount: 95,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.50,
+          accountingMethod: "gross"
+        }
+      }
     }
   }
 };
