@@ -444,7 +444,7 @@ const BENCHMARK_DATA = {
       unitBase: "测算基准：单张闲时聚合 H20 卡跑开源大模型 + 自研加速引擎，向头部模型厂商批发 Token（每小时口径）",
       grossFormula: "总额法毛利率 = (单卡Token产值 ¥11.88 − 有效拿卡成本 ¥3.87 − 推理运维带宽 ¥1.31) ÷ ¥11.88 = 56.4%",
       netFormula: "净额法毛利率 = (软件加速增值留存 ¥8.01 − 推理运维带宽 ¥1.31) ÷ ¥8.01 = 83.6%（区间 72%–86%）",
-      caveat: "关键推导：单卡小时产值 ¥11.88 = 原生吞吐 300 tok/s × 加速倍率 2.2x × 3600秒 ÷ 10⁶ × 批发均价 ¥5.0/百万Token。若无加速（1.0x），产值仅 ¥5.40/时，毛利率跌至 15% 以下！",
+      caveat: "关键推导：单卡小时产值 ¥11.65 = 开源生产基线 460 tok/s（vLLM/SGLang FP8）× 自研工程调优倍率 1.35x × 3600秒 ÷ 10⁶ × 批发均价 ¥5.2/百万Token。注：并非比模型原厂快 2 倍，而是相比开源默认配置多榨出 30%–45% 系统增益（追平原厂水平），核心靠“5折闲时卡 + 潮汐波峰复用”形成对原厂自建波峰卡的成本优势！",
       params: [
         {
           name: "头部模型厂商对外 API 零售参考价",
@@ -459,11 +459,11 @@ const BENCHMARK_DATA = {
           ]
         },
         {
-          name: "H20 单卡原生基准推理吞吐",
-          value: "300 tok/s/卡（输入输出加权）",
+          name: "H20 单卡开源生产基准吞吐 (1.0x)",
+          value: "460 tok/s/卡（vLLM/SGLang FP8 基线）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "参考 DeepSeek 开源周公开推理账单（8卡 H800 生产并发 Prefill 73.7k / Decode 14.8k tok/s，KV缓存命中 56.3%）及 SGLang/vLLM 官方 H20 FP8 压测基准折算。",
+          source: "参考 DeepSeek 开源周公开推理账单（8卡 H800 生产并发 Prefill 73.7k / Decode 14.8k tok/s，KV缓存命中 56.3%）及 SGLang/vLLM 官方 H20 FP8 标准开箱基准折算（若朴素 BF16 未优化则仅 ~300 tok/s，记为 0.7x）。",
           sourceRefs: [
             { label: "DeepSeek 官方开源周 · 推理系统吞吐与成本利润率披露 (GitHub)", url: "https://github.com/deepseek-ai/open-infra-index" },
             { label: "SGLang 官方推理 Benchmark (GitHub)", url: "https://github.com/sgl-project/sglang" },
@@ -485,11 +485,11 @@ const BENCHMARK_DATA = {
           source: "流式 Token 响应出向带宽 + 跨节点 KV Cache 存储 + 推理引擎专属运维分摊经验值"
         },
         {
-          name: "自研推理加速吞吐倍率（核心胜负手）",
-          value: "2.2x（区间 1.8x – 2.8x）",
+          name: "自研推理工程调优倍率（相对开源标准基线）",
+          value: "1.35x（务实区间 1.20x – 1.55x）",
           tagType: "target",
           tagLabel: "需努力做到",
-          source: "必须通过 PD 分离、FP8/W4A8 量化、全局 KV Cache 命中率 >45% 与投机解码持续领先开源默认框架 2 倍左右"
+          source: "实事求是口径：不可能比头部模型原厂快 2 倍，而是通过全局 Prefix KV 缓存路由、PD 动态配比与异构散卡驯化，比开源默认开箱配置提升 25%–50%（追平大厂原厂自研水平；相当于比传统企业朴素 BF16 部署快 ~2x）"
         },
         {
           name: "低价闲时算力池供给与波峰承接",
@@ -506,8 +506,8 @@ const BENCHMARK_DATA = {
       title: "A3 · 多机房闲时聚合 → 直面中小 B / 开发者 MaaS",
       grossRange: "48% – 66%",
       netRange: "74% – 86%",
-      unitBase: "测算基准：单张闲时聚合 H20 卡跑开源大模型 + 2.0x 加速，直接向中小 B / Agent 开发者零售 API（每小时口径）",
-      grossFormula: "总额法毛利率 = (单卡MaaS产值 ¥15.55 − 有效拿卡成本 ¥3.87 − 运维公网带宽 ¥2.33) ÷ ¥15.55 = 60.1%（扣 12% 获客赠金后净贡献 ~48%）",
+      unitBase: "测算基准：单张闲时聚合 H20 卡跑开源大模型 + 1.30x 工程调优（相对 SGLang 基线），向中小 B / 开发者零售 API",
+      grossFormula: "总额法毛利率 = (单卡MaaS产值 ¥15.50 − 有效拿卡成本 ¥3.87 − 运维公网带宽 ¥2.33) ÷ ¥15.50 = 60.0%（扣 12% 获客赠金后净贡献 ~48%）",
       netFormula: "净额法毛利率 = (平台加速与零售留存 ¥11.68 − 运维公网带宽 ¥2.33) ÷ ¥11.68 = 80.1%（区间 74%–86%）",
       caveat: "警惕“高毛利、低净利”陷阱：零售均价（¥7.2/百万）虽比大厂批发高 44%，但长尾模型显存空转率高、免费体验金与开发者获客（CAC）往往吃掉 10%–18% 营收，必须核对扣完营销后的净贡献毛利。",
       params: [
@@ -549,11 +549,11 @@ const BENCHMARK_DATA = {
           source: "开发者社区拉新、注册送 Token 额度及代理渠道返点，虽计入销售费用/收入抵减但直接决定真实净利"
         },
         {
-          name: "长尾模型 Serverless 秒级唤醒 + 2.0x 加速",
-          value: "有效利用率 ≥66% + 加速 ≥2.0x",
+          name: "长尾模型 Serverless 秒级唤醒 + 1.30x 调优",
+          value: "有效利用率 ≥66% + 工程增益 ≥1.30x",
           tagType: "target",
           tagLabel: "需努力做到",
-          source: "开发者生态要求支持 30+ 开源模型，必须靠 Serverless 休眠唤醒消灭僵尸常驻显存，否则低利用会吃光高单价红利"
+          source: "中小 B 客户自建往往只能跑在朴素未优化状态（0.7x），平台做到开源基线 1.30x 即具备近 2 倍于普通企业自建的吞吐性价比，但需靠 Serverless 唤醒消灭长尾模型空转"
         }
       ]
     },
@@ -618,9 +618,9 @@ const BENCHMARK_DATA = {
       title: "B2 · 1–2千万投资人代运营 → 开源加速批发 Token",
       grossRange: "22% – 35%",
       netRange: "65% – 82%",
-      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），部署 2.4x 推理加速批发 Token 年流水 ¥860万，平台分润 30%",
-      grossFormula: "总额法毛利率 = (年总流水 860万 − 资金方70%分成 602万 − 平台运维带宽 47.3万) ÷ 860万 = 24.5%",
-      netFormula: "净额法毛利率 = (平台分成收入 258万 − 平台运维带宽 47.3万) ÷ 258万 = 81.7%（计入专属交付支持后 65%–82%）",
+      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），部署 1.40x 推理调优（相对开源 FP8 基线）批发 Token 年流水 ¥776万，平台分润 30%",
+      grossFormula: "总额法毛利率 = (年总流水 776万 − 资金方70%分成 543万 − 平台运维与实施摊销 51万) ÷ 776万 = 23.5%",
+      netFormula: "净额法毛利率 = (平台分成收入 233万 − 平台运维与实施摊销 51万) ÷ 233万 = 78.1%（计入专属交付支持后 65%–82%）",
       caveat: "规模飞轮关键：靠加速软件把单台年产值从 ¥37万拉升至 ¥78万，资金方扣电柜后年净现金流达 ~¥556万（约 32 个月回本），同时平台享有轻资产高净额毛利。",
       params: [
         {
@@ -659,11 +659,11 @@ const BENCHMARK_DATA = {
           source: "按出口带宽占流水 3.2%（¥27.5万）+ 远程运维/监控分摊 ¥1.8万/台·年（¥19.8万）估算"
         },
         {
-          name: "加速吞吐 2.4x + 利用率 ≥78% + 非保底",
-          value: "资金方 ~32 个月回本且 0 刚性保底",
+          name: "推理调优 1.40x + 利用率 ≥78% + 非保底",
+          value: "追平原厂吞吐 · 资金方 ~34 月回本且 0 保底",
           tagType: "target",
           tagLabel: "需努力做到",
-          source: "必须同时做到高加速倍率与高利用率，用透明回本账本驱动投资人接受纯分润并持续复投"
+          source: "相比开源标准基线多压榨 35%–40% 吞吐（追平模型原厂自研水平）并靠混部稳住 78% 利用率，驱动投资人接受纯分润持续复投"
         },
         {
           name: "单名 SRE 运维管卡人效",
@@ -798,8 +798,8 @@ const BENCHMARK_DATA = {
       title: "C2 · 对照组：自购重资产 → 开源加速批发 Token",
       grossRange: "35% – 52%",
       netRange: "不适用（自持硬件）",
-      unitBase: "测算基准：单台自购 H20 8卡整机（落地价 ¥125万，5年折旧），部署 2.2x 加速引擎批发 Token（年度口径）",
-      grossFormula: "总额法毛利率 = (年Token产值 62.3万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 推理运维带宽 4.2万) ÷ 62.3万 = 45.7%",
+      unitBase: "测算基准：单台自购 H20 8卡整机（落地价 ¥125万，5年折旧），部署 1.35x 工程调优批发 Token（年度口径）",
+      grossFormula: "总额法毛利率 = (年Token产值 58.6万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 推理运维带宽 4.0万) ÷ 58.6万 = 42.7%",
       netFormula: "净额法：不适用（自持固定资产，全额确认 Token 营收与表内硬件折旧）",
       caveat: "对比价值：与 C1 同一台自购硬件，仅凭“推理加速软件把卡时转为 Token”，毛利率即从 20.1% 跃升至 45.7%；但重资产扩张受限于自有资本且需自担 3 年硬件贬值风险。",
       params: [
@@ -833,11 +833,11 @@ const BENCHMARK_DATA = {
           source: "按零售价约 48% 批发结算，推理网关/KV存储与流式出口带宽约占产值 6.7%"
         },
         {
-          name: "自研推理加速倍率 × 全年利用率",
-          value: "加速 2.2x × 利用率 78%（有效52,476卡时/台）",
+          name: "自研推理调优倍率 × 全年利用率",
+          value: "开源基线 1.35x × 利用率 78%",
           tagType: "target",
           tagLabel: "需努力做到",
-          source: "单台年产值 ¥62.3万 = 52,476卡时 × ¥11.88/卡·时；若无加速（1.0x）年产值仅 ¥28.3万，连折旧都覆盖不了"
+          source: "相对开源 SGLang/vLLM 默认基线提升 35%；若退化为未量化朴素 BF16 部署（0.7x），年产值仅 ~¥30万，难以覆盖折旧与电费"
         }
       ]
     },
@@ -881,8 +881,8 @@ const BENCHMARK_DATA = {
           source: "公网 API 出口带宽、鉴权计费网关及中小 B 客户运维摊销"
         },
         {
-          name: "开发生态流量爬坡与 2.0x 推理加速",
-          value: "利用率 ≥65% + 加速 ≥2.0x",
+          name: "开发生态流量爬坡与 1.30x 推理调优",
+          value: "利用率 ≥65% + 调优 ≥1.30x",
           tagType: "target",
           tagLabel: "需努力做到",
           source: "重资产自持一旦开发者调用量起不来（利用率 <45%），高单价也救不了刚性折旧"
@@ -927,11 +927,11 @@ const BENCHMARK_DATA = {
       id: "tech_accel",
       layer: "软件与加速层 · 毛利放大器",
       title: "开源大模型 + 自研推理加速软件",
-      tag: "吞吐 1.8x–3.2x · 印 Token",
-      summary: "在底层算力上预部署主流开源基座（如 DeepSeek/Qwen/Llama 系列）及合作模型，叠加 PD 分离、FP8/INT4 量化、Continuous Batching、KV Cache 复用与投机解码。",
-      costStructure: "推理工程师团队人力成本 + 算子适配成本；几乎不增加硬件与电费边际支出。",
-      marginImpact: "【第一毛利杠杆】同一张卡每小时成本固定，但推理加速将有效 Token 吞吐量翻 2 倍以上，等价于将单 Token 硬件折旧与电费成本直接腰斩，把毛利率从 15% 拉升至 45%–60%。",
-      risks: "开源加速框架（vLLM/SGLang）迭代极快，自研加速需持续保持 20%–40% 的代差优势，否则溢价迅速归零。"
+      tag: "较开源默认 +30%~50% · 追平原厂",
+      summary: "在异构/闲时算力上预部署主流开源基座，叠加 PD 分离、FP8/W4A8 量化、全局 KV Cache 路由与慢卡隔离（并非比模型原厂快 2 倍，而是把分散异构卡调优到追平头部原厂 95%–105% 的吞吐效率，比普通企业朴素部署快 ~2x）。",
+      costStructure: "3–6 名核心推理系统工程师团队研发投入；代码一套适配可同时放大数千张托管/闲时显卡的产出。",
+      marginImpact: "【第一技术杠杆】若仅用朴素未优化部署（0.7x），卖 Token 产值甚至不如直接租卡；比开源标准基线多榨出 1.3x–1.5x 增益并结合低价闲时/错峰算力，才能把毛利率推升至 40%–60%。",
+      risks: "开源框架（SGLang/vLLM）迭代极快，必须深耕“跨机房异构散卡适配 + 业务级全局 Prefix 缓存 + 国产卡算子调优”才能维持工程代差。"
     },
     demand_enterprise: {
       id: "demand_enterprise",
@@ -998,7 +998,7 @@ const BENCHMARK_DATA = {
       grossMarginNet: "72% – 86%",
       capexIntensity: "极轻（硬件归原主，技术溢价全沉淀）",
       investorPayback: "无资金方（最高单位资本回报）",
-      keyLever: "低折拿卡 + 自研加速 2.2x+ 吞吐 + KV Cache 复用",
+      keyLever: "低折拿卡 + 异构卡调优至开源基线 1.35x（追平原厂）+ KV 缓存",
       marginKiller: "闲时抢占与大厂严苛 TTFT 冲突、API 零售价持续雪崩",
       color: "#10b981",
       recommended: true
@@ -1106,7 +1106,7 @@ const BENCHMARK_DATA = {
       grossMarginNet: "不适用（自持硬件）",
       capexIntensity: "重资产（靠软件加速突破重资产毛利天花板）",
       investorPayback: "约 22–28 个月（高于纯租卡，但占用自有资本）",
-      keyLever: "2.4x+ 推理加速对冲表内折旧、承接最高等级 SLA 订单",
+      keyLever: "1.35x+ 推理调优对冲表内折旧、承接最高等级 SLA 订单",
       marginKiller: "扩张受限于自有资金规模、GPU 换代贬值风险全由自身承担",
       color: "#0ea5e9",
       recommended: false
@@ -1404,10 +1404,10 @@ const BENCHMARK_DATA = {
         },
         {
           code: "4.3",
-          title: "FP8 / W4A8 量化与定制融合算子（FlashMLA / Marlin）",
-          kpi: "吞吐加速倍率（目标 2.2x–3.0x）",
-          leak: "BF16 原生推理显存开销大、带宽受限，单卡并发数远低于硬件物理天花板。",
-          action: "在模型厂商基准评测精度损 <0.5% 下全量推 FP8/W4A8 量化与底层算子融合，显存减半使并发 Batch 直接翻倍。",
+          title: "FP8 / W4A8 量化与异构算子调优（较开源默认 +25%–50%）",
+          kpi: "相对开源标准基线增益（目标 1.30x–1.50x）",
+          leak: "朴素 BF16 部署（~0.7x）或直接套用开源默认参数（1.0x），在异构卡与长上下文下显存带宽浪费严重。",
+          action: "在精度损 <0.5% 下全量推 FP8/W4A8 量化、定制算子融合与国产昇腾/PCIe 消费卡通信适配，把分散卡集群效率推至追平模型原厂自建集群水平。",
           lift: "+8 ~ +15 pct",
           effort: "高（持续代差）"
         },
@@ -1534,60 +1534,60 @@ const BENCHMARK_DATA = {
     }
   ],
 
-  // 硬件基准参数（用于模拟器实时计算，2025-2026中国市场校准口径，覆盖英伟达与国产昇腾多卡型）
+  // 硬件基准参数（1.0x 定义为 vLLM/SGLang FP8 主流开源框架标准开箱生产基线；0.7x 为未量化朴素 BF16；1.30x–1.50x 为自研工程调优追平头部原厂水平）
   hardwareSpecs: {
     h200: {
       name: "NVIDIA H200 (8卡整机 · 141GB HBM3e · 260万/台)",
       shortName: "H200 8卡",
-      serverPriceWan: 260, // 万元/台（8卡，市场250万+）
+      serverPriceWan: 260,
       cardsPerServer: 8,
-      powerKw: 6.2, // 旗舰整机高负载功耗 kW
+      powerKw: 6.2,
       pue: 1.30,
-      cabinetCostYearWan: 3.6, // 超高密/液冷机柜分摊
-      marketCardHourPrice: 22.0, // 稀缺旗舰按时基准 元/卡/小时
-      baseTokensPerCardSec: 680, // 4.8 TB/s HBM3e 超高带宽，超大MoE与长上下文旗舰吞吐
-      depreciationMonths: 60, // 对齐A股上市算力公司5年会计折旧政策
+      cabinetCostYearWan: 3.6,
+      marketCardHourPrice: 22.0,
+      baseTokensPerCardSec: 1050, // 1.0x 开源 FP8 生产基线吞吐 tokens/s/卡
+      depreciationMonths: 60,
       capexRatioHardware: 0.78,
       fitNote: "满血旗舰 MoE / 超长上下文高溢价推理；单机门槛高，1500万约配 4–5 台（32–40卡）"
     },
     h20: {
       name: "NVIDIA H20 (8卡整机 · 96GB HBM3 · 110万/台)",
       shortName: "H20 8卡",
-      serverPriceWan: 110, // 万元/台（8卡）
+      serverPriceWan: 110,
       cardsPerServer: 8,
-      powerKw: 3.6, // 高负载平均整机功耗 kW
+      powerKw: 3.6,
       pue: 1.32,
-      cabinetCostYearWan: 2.4, // 万元/台/年（高密机柜分摊）
-      marketCardHourPrice: 7.5, // 市场弹性卡时基准价 元/卡/小时
-      baseTokensPerCardSec: 300, // 单卡未加速基准综合有效吞吐 tokens/s（输入输出3:1加权）
-      depreciationMonths: 60, // 对齐A股上市算力公司5年会计折旧政策
+      cabinetCostYearWan: 2.4,
+      marketCardHourPrice: 7.5,
+      baseTokensPerCardSec: 460, // 1.0x 开源 SGLang/vLLM FP8 生产基线（朴素BF16约300即0.65-0.7x）
+      depreciationMonths: 60,
       capexRatioHardware: 0.78,
       fitNote: "国内最主流合规大显存推理卡，DeepSeek 满血主力；1500万约配 10–11 台（80–88卡）"
     },
     ascend910b: {
       name: "华为昇腾 910B (8卡整机 · 国产信创主力 · 140万/台)",
       shortName: "昇腾 910B 8卡",
-      serverPriceWan: 140, // 万元/台（市场130-160万）
+      serverPriceWan: 140,
       cardsPerServer: 8,
       powerKw: 4.0,
       pue: 1.34,
       cabinetCostYearWan: 2.4,
-      marketCardHourPrice: 4.5, // 公开市场租金亲民，政企/算力券补贴项目具额外溢价
-      baseTokensPerCardSec: 215, // 经 MindIE / vLLM-Ascend 适配后的基准推理吞吐
+      marketCardHourPrice: 4.5,
+      baseTokensPerCardSec: 330, // 国产卡开源默认生态落后于CUDA，自研CANN/MindIE调优增益空间反而更大(可达1.4x-1.6x)
       depreciationMonths: 60,
       capexRatioHardware: 0.76,
-      fitNote: "政企/国央企信创刚需，可叠加地方算力券补贴；需自研 CANN 算子适配降本，1500万约配 8 台（64卡）"
+      fitNote: "政企/国央企信创刚需，可叠加地方算力券补贴；自研 CANN 算子适配代差大，1500万约配 8 台（64卡）"
     },
     ascend910c: {
       name: "华为昇腾 910C 级 (8卡整机 · 国产旗舰 · 210万/台)",
       shortName: "昇腾 910C 8卡",
-      serverPriceWan: 210, // 万元/台（国产高阶集群长协口径）
+      serverPriceWan: 210,
       cardsPerServer: 8,
       powerKw: 5.2,
       pue: 1.32,
       cabinetCostYearWan: 3.0,
       marketCardHourPrice: 10.5,
-      baseTokensPerCardSec: 440,
+      baseTokensPerCardSec: 680,
       depreciationMonths: 60,
       capexRatioHardware: 0.76,
       fitNote: "国产高阶大模型训练/推理主力，适合承接大厂国产推理外采长约；1500万约配 5–6 台（40–48卡）"
@@ -1595,13 +1595,13 @@ const BENCHMARK_DATA = {
     rtx4090: {
       name: "消费/推理卡 4090/5090 (8卡整机 · 22万/台)",
       shortName: "4090/5090 8卡",
-      serverPriceWan: 22, // 万元/台（8卡）
+      serverPriceWan: 22,
       cardsPerServer: 8,
       powerKw: 3.4,
       pue: 1.35,
       cabinetCostYearWan: 1.8,
-      marketCardHourPrice: 2.1, // 弹性卡时基准价 元/卡/小时
-      baseTokensPerCardSec: 95, // 适合7B-32B蒸馏/中小模型推理
+      marketCardHourPrice: 2.1,
+      baseTokensPerCardSec: 145, // PCIe无NVLink，对跨卡通信优化敏感
       depreciationMonths: 48,
       capexRatioHardware: 0.80,
       fitNote: "适合 7B–32B 蒸馏模型/AIGC/开发测试，资金回本最快但卡多运维重；1500万约配 54 台（432卡）"
@@ -1647,16 +1647,16 @@ const BENCHMARK_DATA = {
       "idle__token": {
         code: "A2",
         title: "闲时聚合 → 批发 Token",
-        tagline: "低价拿卡 + 加速倍率 · 大B套利",
-        desc: "【A2 极致套利型】用低价闲时 H20 算力池 + 2.3x 自研推理加速引擎，承接头部模型厂商波峰 Token 订单，零获客成本实现高毛利。",
+        tagline: "低价拿卡 + 潮汐波峰 + 1.35x 工程调优",
+        desc: "【A2 极致套利型】用低价闲时 H20 算力池 + 1.35x 工程调优（相对 SGLang/vLLM 开源基线提升 35%，追平模型原厂效率），靠“5折闲时卡 + 潮汐削峰”向头部模型厂商批发波峰 Token。",
         config: {
           supplyMode: "idle",
           monetizationMode: "token",
           hardware: "h20",
           investmentWan: 1500,
           utilization: 80,
-          accelMultiplier: 2.3,
-          tokenPricePerM: 5.0,
+          accelMultiplier: 1.35,
+          tokenPricePerM: 5.2,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,
@@ -1670,16 +1670,16 @@ const BENCHMARK_DATA = {
       "idle__maas": {
         code: "A3",
         title: "闲时聚合 → 中小B MaaS",
-        tagline: "零售高单价 · 需扣赠金与CAC",
-        desc: "【A3 零售高毛利型】用低价闲时算力 + 2.0x 推理加速直接面向中小 B / Agent 开发者零售开源 API（¥7.2/百万），表观毛利最高但需扣减 12% 获客赠金并治理长尾利用率。",
+        tagline: "较普通企业朴素部署快~2x · 需扣CAC",
+        desc: "【A3 零售高毛利型】用低价闲时算力 + 1.30x 推理调优（相比普通传统企业朴素 BF16 部署快约 2 倍）面向中小 B 零售 API（¥7.2/百万），需扣减 12% 获客赠金。",
         config: {
           supplyMode: "idle",
           monetizationMode: "maas",
           hardware: "h20",
           investmentWan: 1500,
           utilization: 66,
-          accelMultiplier: 2.0,
-          tokenPricePerM: 5.0,
+          accelMultiplier: 1.3,
+          tokenPricePerM: 5.2,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,
@@ -1702,7 +1702,7 @@ const BENCHMARK_DATA = {
           investmentWan: 1500,
           utilization: 76,
           accelMultiplier: 1.0,
-          tokenPricePerM: 5.0,
+          tokenPricePerM: 5.2,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 96,
@@ -1716,16 +1716,16 @@ const BENCHMARK_DATA = {
       "investor__token": {
         code: "B2",
         title: "代运营 → 批发 Token",
-        tagline: "加速提产值 · 资金方~32月回本",
-        desc: "【B2 代运营飞轮型】投资人出资 1,500 万建 H20 推理节点，平台部署 2.4x 推理加速向头部模型厂商批发 Token，兼顾资金方回本与平台高净额毛利。",
+        tagline: "1.4x工程调优追平原厂 · ~34月回本",
+        desc: "【B2 代运营飞轮型】投资人出资 1,500 万建 H20 推理节点，平台通过全局 Prefix 缓存路由与 PD 分离做到开源基线 1.40x（追平模型原厂效率），承接大厂波峰 Token 并实现 ~34 个月回本。",
         config: {
           supplyMode: "investor",
           monetizationMode: "token",
           hardware: "h20",
           investmentWan: 1500,
           utilization: 78,
-          accelMultiplier: 2.4,
-          tokenPricePerM: 5.8,
+          accelMultiplier: 1.4,
+          tokenPricePerM: 5.6,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,
@@ -1740,15 +1740,15 @@ const BENCHMARK_DATA = {
         code: "B3",
         title: "代运营 → 中小B MaaS",
         tagline: "去大厂依赖 · 与B2组哑铃结构",
-        desc: "【B3 哑铃去依赖型】投资人出资建稳定推理节点，平台以自有 MaaS 品牌直供中小 B / 开发者 API（零售 ¥7.2/百万），摆脱单一模型大厂议价权绑架。",
+        desc: "【B3 哑铃去依赖型】投资人出资建稳定推理节点，平台以 1.35x 工程调优直供中小 B / 开发者 API（零售 ¥7.2/百万），摆脱单一模型大厂议价权绑架。",
         config: {
           supplyMode: "investor",
           monetizationMode: "maas",
           hardware: "h20",
           investmentWan: 1500,
           utilization: 66,
-          accelMultiplier: 2.1,
-          tokenPricePerM: 5.8,
+          accelMultiplier: 1.35,
+          tokenPricePerM: 5.6,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,
@@ -1771,7 +1771,7 @@ const BENCHMARK_DATA = {
           investmentWan: 1500,
           utilization: 78,
           accelMultiplier: 1.0,
-          tokenPricePerM: 5.0,
+          tokenPricePerM: 5.2,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 96,
@@ -1785,16 +1785,16 @@ const BENCHMARK_DATA = {
       "self__token": {
         code: "C2",
         title: "自购重资产 → 批发 Token",
-        tagline: "自有硬件靠加速突破折旧上限",
-        desc: "【C2 自建 Token 工厂】自有资金建设 H20 推理集群并叠加 2.4x 推理加速引擎批发 Token，验证软件加速如何把重资产毛利从 20% 拉升至 40%+。",
+        tagline: "自有硬件靠工程调优突破折旧上限",
+        desc: "【C2 自建 Token 工厂】自有资金建设 H20 推理集群并做到开源基线 1.40x 调优批发 Token，对比纯租卡（C1）验证软件工程调优对重资产毛利的撬动。",
         config: {
           supplyMode: "self",
           monetizationMode: "token",
           hardware: "h20",
           investmentWan: 1500,
           utilization: 80,
-          accelMultiplier: 2.4,
-          tokenPricePerM: 5.6,
+          accelMultiplier: 1.4,
+          tokenPricePerM: 5.5,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,
@@ -1816,8 +1816,8 @@ const BENCHMARK_DATA = {
           hardware: "h20",
           investmentWan: 1500,
           utilization: 66,
-          accelMultiplier: 2.1,
-          tokenPricePerM: 5.6,
+          accelMultiplier: 1.35,
+          tokenPricePerM: 5.5,
           maasPricePerM: 7.2,
           maasCacRatio: 12,
           cardPriceDiscount: 95,

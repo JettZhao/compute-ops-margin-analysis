@@ -293,14 +293,23 @@
     const mutedCol = isLight ? "#64748b" : "#94a3b8";
     const gridCol = isLight ? "#e2e8f0" : "#1f2b40";
 
-    // H20 单卡闲时采购成本 ¥3.6/hr + 调度带宽 ¥0.4/hr = ¥4.0/hr 总直接成本
-    // 基准吞吐 300 tok/s = 1.08M tok/hr，批发均价 ¥5.0/M → 1.0x = ¥5.4/hr
-    const costPerHr = 4.0;
-    const baseRev = 5.4;
-    const points = [1.0, 1.4, 1.8, 2.2, 2.6, 3.0].map((mult) => {
-      const rev = +(baseRev * mult).toFixed(2);
+    // H20 单卡闲时有效拿卡 + 调度带宽 ≈ ¥4.8/hr 总直接成本
+    // 1.0x 开源 SGLang/vLLM FP8 生产基线 460 tok/s = 1.656M tok/hr，批发均价 ¥5.2/M → 1.0x = ¥8.61/hr
+    // 0.7x 代表未量化朴素 BF16 部署（~320 tok/s → ¥6.03/hr，低于弹性卡时价 ¥7.5）
+    // 1.35x–1.50x 代表自研全局Prefix缓存+PD动态配比+异构驯化（追平大厂原厂自研水平）
+    const costPerHr = 4.8;
+    const baseRev = 8.61;
+    const points = [
+      { mult: 0.7, label: "0.7x 朴素" },
+      { mult: 1.0, label: "1.0x 开源" },
+      { mult: 1.2, label: "1.20x" },
+      { mult: 1.35, label: "1.35x 追平原厂" },
+      { mult: 1.5, label: "1.50x 高缓存" },
+      { mult: 1.7, label: "1.70x 极限" }
+    ].map((pt) => {
+      const rev = +(baseRev * pt.mult).toFixed(2);
       const gm = +(((rev - costPerHr) / rev) * 100).toFixed(1);
-      return { mult, rev, gm };
+      return { ...pt, rev, gm };
     });
 
     const W = 540;
@@ -311,7 +320,7 @@
     const padB = 36;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const maxRev = 18;
+    const maxRev = 16;
 
     const barStep = plotW / points.length;
     const barW = 34;
@@ -333,9 +342,9 @@
       const cy = padT + plotH * (1 - p.gm / 100);
 
       barsSvg += `
-        <rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${barH}" rx="5" fill="${p.mult >= 2.0 ? "#10b981" : "#38bdf8"}" opacity="0.82"/>
+        <rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${barH}" rx="5" fill="${p.mult >= 1.3 ? "#10b981" : p.mult < 1.0 ? "#64748b" : "#38bdf8"}" opacity="0.84"/>
         <text x="${cx}" y="${Math.min(padT + plotH - 6, by + 16)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">¥${p.rev}</text>
-        <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${mutedCol}">${p.mult.toFixed(1)}x</text>
+        <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="10" font-weight="600" fill="${mutedCol}">${p.label}</text>
       `;
 
       dotsSvg += `
@@ -349,7 +358,7 @@
 
     container.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:0 auto;">
-        ${[0, 6, 12, 18]
+        ${[0, 5, 10, 15]
           .map((v) => {
             const y = padT + plotH * (1 - v / maxRev);
             return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridCol}" stroke-width="1"/>
@@ -594,7 +603,7 @@
   function renderHeatmap() {
     const wrap = document.getElementById("heatmapContainer");
     const utils = [50, 65, 78, 88];
-    const accels = [1.0, 1.5, 2.0, 2.5, 3.0];
+    const accels = [0.75, 1.0, 1.2, 1.4, 1.65];
 
     if (state.monetizationMode === "gpu_hour") {
       // 弹性卡时模式：展示 利用率 × 采购/分成参数 的毛利率矩阵
@@ -624,7 +633,7 @@
     }
 
     let html = `<table class="heatmap-table"><thead><tr><th>利用率 \\ 加速倍率</th>`;
-    accels.forEach((a) => (html += `<th>${a.toFixed(1)}x</th>`));
+    accels.forEach((a) => (html += `<th>${a.toFixed(2)}x</th>`));
     html += `</tr></thead><tbody>`;
 
     utils.forEach((u) => {
@@ -632,7 +641,7 @@
       accels.forEach((a) => {
         const simCfg = { ...state, utilization: u, accelMultiplier: a };
         const gm = computeEconomics(simCfg).grossMarginPct;
-        const isCurrent = Math.abs(u - state.utilization) <= 5 && Math.abs(a - state.accelMultiplier) <= 0.25;
+        const isCurrent = Math.abs(u - state.utilization) <= 5 && Math.abs(a - state.accelMultiplier) <= 0.12;
         html += `<td class="heatmap-cell ${isCurrent ? "current" : ""}" style="${heatColor(gm)}">${gm.toFixed(1)}%</td>`;
       });
       html += `</tr>`;
@@ -693,7 +702,7 @@
 
     document.getElementById("investmentVal").textContent = `${state.investmentWan.toLocaleString()} 万元`;
     document.getElementById("utilVal").textContent = `${state.utilization}%`;
-    document.getElementById("accelVal").textContent = `${Number(state.accelMultiplier).toFixed(1)}x`;
+    document.getElementById("accelVal").textContent = `${Number(state.accelMultiplier).toFixed(2)}x`;
     document.getElementById("tokenPriceVal").textContent = `¥${Number(state.tokenPricePerM).toFixed(1)} / 百万`;
     document.getElementById("maasPriceVal").textContent = `¥${Number(state.maasPricePerM).toFixed(1)} / 百万`;
     document.getElementById("maasCacVal").textContent = `${state.maasCacRatio}%`;
@@ -773,7 +782,7 @@
       state.maasCacRatio = Math.min(24, (cell.config.maasCacRatio || 12) + 8);
       state.cardPriceDiscount = Math.max(68, cell.config.cardPriceDiscount - 18);
       state.accelMultiplier =
-        cell.config.monetizationMode !== "gpu_hour" ? Math.min(cell.config.accelMultiplier, 1.5) : 1.0;
+        cell.config.monetizationMode !== "gpu_hour" ? Math.min(cell.config.accelMultiplier, 1.05) : 1.0;
       state.idleBuyRatio = Math.min(72, cell.config.idleBuyRatio + 10);
       state.electricityPrice = 0.78;
     }
@@ -1046,7 +1055,7 @@
     // -----------------------------------------
     const slowCardRes =
       state.monetizationMode === "token" || state.monetizationMode === "maas"
-        ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 1.0, 3.2) })
+        ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 0.7, 1.8) })
         : computeEconomics({ ...state, utilization: clamp(state.utilization - 8, 35, 95) });
     const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03;
     const low02Gp = slowCardRes.grossProfitWan - badBwPenaltyWan;
@@ -1091,36 +1100,36 @@
     });
 
     // -----------------------------------------
-    // 环节 04：推理加速与 Token 工厂（PD分离 · 全局KV Cache · FP8量化 · 投机解码）
+    // 环节 04：推理加速与 Token 工厂（相对开源 SGLang/vLLM FP8 生产基线的工程调优增益）
     // -----------------------------------------
     if (state.monetizationMode === "token" || state.monetizationMode === "maas") {
-      const lowAcc = clamp(+(state.accelMultiplier * 0.62).toFixed(1), 1.0, 3.2);
-      const highAcc = clamp(+(state.accelMultiplier * 1.35).toFixed(1), 1.0, 3.2);
+      const lowAcc = clamp(+(state.accelMultiplier * 0.72).toFixed(2), 0.7, 1.8);
+      const highAcc = clamp(+(state.accelMultiplier * 1.22).toFixed(2), 0.7, 1.8);
       const low04R = computeEconomics({ ...state, accelMultiplier: lowAcc });
       const high04R = computeEconomics({ ...state, accelMultiplier: highAcc });
       tests.push({
         stageId: "inference",
         step: "04",
-        name: "推理加速与 Token 工厂（PD分离 · KV缓存 · FP8量化 · 投机解码）",
+        name: "推理加速与 Token 工厂（较开源基线调优追平原厂 · Prefix缓存 · PD配比）",
         ctrlType: "internal",
         ctrlLabel: "内部强可控",
-        baseText: `加速 ${Number(state.accelMultiplier).toFixed(1)}x`,
-        lowText: `开源默认仅 ${lowAcc.toFixed(1)}x`,
-        highText: `全栈加速达 ${highAcc.toFixed(1)}x`,
+        baseText: `开源基线 ${Number(state.accelMultiplier).toFixed(2)}x`,
+        lowText: `退化至 ${lowAcc.toFixed(2)}x`,
+        highText: `精益调优达 ${highAcc.toFixed(2)}x`,
         lowVal: pickVal(low04R),
         highVal: pickVal(high04R)
       });
     } else {
-      const upgradeTokenR = computeEconomics({ ...state, monetizationMode: "token", accelMultiplier: 2.2 });
+      const upgradeTokenR = computeEconomics({ ...state, monetizationMode: "token", accelMultiplier: 1.35 });
       tests.push({
         stageId: "inference",
         step: "04",
-        name: "推理加速与 Token 工厂（从卖卡时升级为 2.2x 加速卖 Token）",
+        name: "推理加速与 Token 工厂（从卖卡时升级为 1.35x 调优卖 Token）",
         ctrlType: "internal",
         ctrlLabel: "内部强可控",
         baseText: "纯卡时未启用",
         lowText: "维持纯卡时(无加速)",
-        highText: "升级 2.2x 加速批发Token",
+        highText: "升级 1.35x 调优批发Token",
         lowVal: pickVal(baseRes),
         highVal: pickVal(upgradeTokenR)
       });

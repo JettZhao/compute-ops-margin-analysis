@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-bw3" />
+  <link rel="stylesheet" href="styles.css?v=20261208-accel135" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -599,7 +599,7 @@
               </div>
               <div class="vs-seg vs-cost" style="width: 24%;">
                 <span>底层算力+电费 24%</span>
-                <small>因加速2.2x大幅压缩</small>
+                <small>5折闲时+1.35x调优</small>
               </div>
               <div class="vs-seg vs-ops" style="width: 6%;">
                 <span>运维 6%</span>
@@ -613,17 +613,19 @@
           </div>
         </div>
 
-        <!-- 推理加速倍率对单卡毛利的非线性撬动 -->
+        <!-- 推理加速倍率对单卡毛利的务实校准 -->
         <div class="panel">
-          <h3>为什么“自研推理加速软件”是第一毛利杠杆？</h3>
+          <h3>务实校准：推理调优能比原厂快吗？真实基准与毛利曲线</h3>
           <p class="panel-intro">
-            底层 GPU 无论跑得快慢，每小时折旧与电费都是刚性的。下图展示在同一张 H20 卡（闲时采购成本 ¥3.6/卡·时，Token 加权批发价 ¥5.0/百万Token）下，<strong>推理加速倍率</strong>如何把亏钱的“卖铁”变成暴利的“印 Token”：
+            <strong>核心辨析（拒绝虚标 2.4x 神话）：</strong>第三方运营方<strong>不可能比 DeepSeek/智谱/Kimi 自己的顶配 Infra 团队快 2 倍</strong>！下图以 <code>1.0x = 主流开源 SGLang/vLLM FP8 标准开箱基线</code> 为锚（<code>0.7x</code> 为传统企业未量化朴素 BF16）：运营方真实可做到的是 <strong><code>1.25x–1.50x</code>（较开源默认多榨 25%–50%，追平原厂自研水平）</strong>，叠加 5 折闲时/错峰卡完成套利：
           </p>
           <div id="accelCurveChart" class="chart-box">
             <!-- JS 动态渲染 SVG 柱状+毛利率折线双轴图 -->
           </div>
           <div class="insight-box insight-emerald">
-            <strong>核心结论：</strong>在 <code>1.0x</code> 原生部署下，卖 Token 的单卡产值（¥5.4/时）甚至低于直接出租弹性卡时（¥7.5/时）；一旦自研加速栈（PD分离 + FP8量化 + KV Cache分层复用 + 投机解码）将有效吞吐推升至 <code>2.2x–2.8x</code>，单卡产值突破 ¥11.9–¥15.1/时，<strong>毛利率从 26% 跃升至 60%–71%</strong>。软件能力直接决定商业模式能否跑通。
+            <strong>为什么只追平原厂（1.35x 开源基线），大厂依然愿意买？</strong><br>
+            ① <strong>波峰利用率死账</strong>：大厂若为每天 3 小时晚高峰自买卡，这批波峰卡全年利用率不足 20%，单 Token 折旧成本是常态的 3–4 倍；外包给 24h 混部的运营方直接省一半；<br>
+            ② <strong>脏活累活壁垒</strong>：原厂只建同构万卡大集群，不愿下场整合全国分散闲时卡、消费级 4090 或多代国产异构卡——<strong>把 5 折分散异构卡调优到原厂 95%+ 效率</strong>，才是算力运营方真正的护城河。
           </div>
         </div>
       </div>
@@ -719,10 +721,10 @@
 
             <div class="slider-item" id="accelControlWrap">
               <div class="slider-head">
-                <label for="accelSlider">自研推理加速吞吐倍率</label>
-                <span id="accelVal" class="slider-val">2.2x</span>
+                <label for="accelSlider">推理工程调优倍率（1.0x=开源FP8基线）</label>
+                <span id="accelVal" class="slider-val">1.40x</span>
               </div>
-              <input id="accelSlider" type="range" min="1.0" max="3.2" step="0.1" value="2.2" />
+              <input id="accelSlider" type="range" min="0.7" max="1.8" step="0.05" value="1.4" />
             </div>
 
             <div class="slider-item" id="tokenPriceWrap">
@@ -903,7 +905,7 @@
   <!-- 全局专业名词悬浮解释气泡 -->
   <div id="glossaryTooltip" class="glossary-tooltip hidden" role="tooltip" aria-hidden="true"></div>
 
-  <script src="data.js?v=20261208-bw3"></script>
-  <script src="app.js?v=20261208-bw3"></script>
+  <script src="data.js?v=20261208-accel135"></script>
+  <script src="app.js?v=20261208-accel135"></script>
 </body>
 </html>
