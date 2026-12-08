@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-gpu" />
+  <link rel="stylesheet" href="styles.css?v=20261208-hero-mece" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -44,28 +44,25 @@
         <strong>企业弹性卡时</strong> 与 <strong>头部大模型厂商 Token 批发（波峰兜底 / 价差套利）</strong> 之间重构毛利天花板。
       </p>
 
-      <!-- 核心毛利基准条（直接并列展示总额法与净额法双口径，点击展开公式与参数溯源） -->
-      <div class="kpi-grid" id="heroKpiGrid">
-        <button class="kpi-card kpi-clickable" type="button" data-kpi="baremetal">
-          <div class="kpi-label">对照组 · 传统重资产裸金属转租</div>
-          <div class="kpi-dual">
-            <div class="kpi-dual-row">
-              <span class="kpi-basis-tag tag-gross">总额法</span>
-              <span class="kpi-num muted">15% – 25%</span>
-            </div>
-            <div class="kpi-dual-row">
-              <span class="kpi-basis-tag tag-na">净额法</span>
-              <span class="kpi-num-sub muted">不适用（自持）</span>
-            </div>
-          </div>
-          <div class="kpi-sub">
-            <span>100% 表内折旧 · 易陷价格战</span>
-            <span class="kpi-click-hint">查公式与溯源 ▾</span>
-          </div>
-        </button>
+      <!-- 核心毛利基准矩阵（严格 MECE 3×2：供给来源 × 变现路径，每格均可点击展开公式与参数溯源） -->
+      <div class="hero-mece-matrix" id="heroKpiGrid">
+        <div class="mece-corner">算力供给来源 \ 变现路径</div>
+        <div class="mece-col-head">
+          <strong>1. 企业弹性 GPU 卡时</strong>
+          <span>靠调度软件赚弹性与潮汐差价</span>
+        </div>
+        <div class="mece-col-head">
+          <strong>2. 开源加速 → 模型厂商批发 Token</strong>
+          <span>靠推理加速倍率把卡时转为高产值 Token</span>
+        </div>
 
-        <button class="kpi-card kpi-clickable" type="button" data-kpi="idle_elastic">
-          <div class="kpi-label">方向一 · 闲时聚合 + 弹性卡时</div>
+        <!-- Row A -->
+        <div class="mece-row-head">
+          <strong>A. 多机房闲时聚合</strong>
+          <span>零 CapEx · 4–5 折拿闲时卡</span>
+        </div>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="idle__gpu_hour">
+          <div class="kpi-label"><span class="kpi-code-chip">A1</span> 闲时聚合 → 弹性卡时</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -77,13 +74,52 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>4–5 折拿闲时卡 · 潮汐复用</span>
+            <span>轻资产调度型 · 潮汐复用</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable highlight-card" type="button" data-kpi="idle__token">
+          <div class="kpi-label"><span class="kpi-code-chip chip-emerald">A2</span> 闲时聚合 → 加速批发 Token</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num emerald">42% – 62%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-net">净额法</span>
+              <span class="kpi-num-sub emerald">72% – 86%</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>极致套利 · 毛利天花板</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
 
-        <button class="kpi-card kpi-clickable" type="button" data-kpi="investor_coop">
-          <div class="kpi-label">方向二 · 1–2千万投资人代运营</div>
+        <!-- Row B -->
+        <div class="mece-row-head">
+          <strong>B. 1–2千万投资人代运营</strong>
+          <span>H200/H20/昇腾/4090 · 表外折旧</span>
+        </div>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="investor__gpu_hour">
+          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B1</span> 投资人代运营 → 弹性卡时</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num violet">18% – 28%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-net">净额法</span>
+              <span class="kpi-num-sub violet">55% – 72%</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>纯卡时产值受限 · 资金方回本慢</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="investor__token">
+          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B2</span> 投资人代运营 → 加速批发 Token</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -91,29 +127,51 @@
             </div>
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-net">净额法</span>
-              <span class="kpi-num-sub violet">55% – 78%</span>
+              <span class="kpi-num-sub violet">65% – 82%</span>
             </div>
           </div>
           <div class="kpi-sub">
-            <span>硬件折旧归资金方 · 忌保底</span>
+            <span>规模主力飞轮 · 资金方 ~32 月回本</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
 
-        <button class="kpi-card kpi-clickable highlight-card" type="button" data-kpi="token_wholesale">
-          <div class="kpi-label">方向三 · 开源加速 → 模型厂商批发Token</div>
+        <!-- Row C -->
+        <div class="mece-row-head">
+          <strong>C. 对照：自购重资产</strong>
+          <span>100% 表内硬件折旧（5年口径）</span>
+        </div>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="self__gpu_hour">
+          <div class="kpi-label"><span class="kpi-code-chip chip-muted">C1</span> 自购重资产 → 弹性卡时</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
-              <span class="kpi-num emerald">38% – 58%</span>
+              <span class="kpi-num muted">15% – 25%</span>
             </div>
             <div class="kpi-dual-row">
-              <span class="kpi-basis-tag tag-net">净额法</span>
-              <span class="kpi-num-sub emerald">65% – 82%</span>
+              <span class="kpi-basis-tag tag-na">净额法</span>
+              <span class="kpi-num-sub muted">不适用（自持）</span>
             </div>
           </div>
           <div class="kpi-sub">
-            <span>加速倍率 2x+ 驱动跃升</span>
+            <span>传统包租公对照线 · 易陷价格战</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="self__token">
+          <div class="kpi-label"><span class="kpi-code-chip">C2</span> 自购重资产 → 加速批发 Token</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num cyan">35% – 52%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-na">净额法</span>
+              <span class="kpi-num-sub muted">不适用（自持）</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>自建 Token 工厂 · 靠加速突破折旧</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
@@ -700,7 +758,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208-gpu"></script>
-  <script src="app.js?v=20261208-gpu"></script>
+  <script src="data.js?v=20261208-hero-mece"></script>
+  <script src="app.js?v=20261208-hero-mece"></script>
 </body>
 </html>

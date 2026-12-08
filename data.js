@@ -1,81 +1,13 @@
 // 匿名化行业基准数据与测算参数配置（2025-2026中国AI算力市场参考口径）
 
 const BENCHMARK_DATA = {
-  // 顶部 4 张 KPI 卡片的点击公式展开与参数溯源审计数据
+  // 顶部 MECE 3×2 六格毛利卡片（A1–C2）的点击公式展开与参数溯源审计数据
   // tagType: "sourced" (有公开数据来源) | "estimated" (行业经验预估) | "target" (需运营努力达成)
   kpiAudits: {
-    baremetal: {
-      id: "baremetal",
-      title: "对照组 · 传统重资产裸金属转租",
-      grossRange: "15% – 25%",
-      netRange: "不适用（自持硬件）",
-      unitBase: "测算基准：单台自购 H20 8卡整机（含网络存储分摊落地价 ¥125万，按上市公司主流 5 年折旧，年度口径）",
-      grossFormula: "总额法毛利率 = (年租金营收 39.3万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 运维带宽 1.8万) ÷ 39.3万 = 20.1%",
-      netFormula: "净额法：不适用（硬件属表内自有固定资产，全额确认租金收入与折旧成本）",
-      caveat: "警示：若按更严苛的 3 年加速折旧（41.7万/年），传统纯裸金属转租在 ¥4.2万/月租金下几乎零毛利甚至倒挂。",
-      params: [
-        {
-          name: "H20 8卡整机落地价（含IB网络分摊）",
-          value: "¥125万/台（裸机110万）",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "H20 8卡 SXM 裸机市场价 ¥100–120万/台，叠加 400G IB 交换机与存储约占整机 15%–22%。",
-          sourceRefs: [
-            { label: "财联社 · 2025–2026 H20 服务器渠道与智算招标报道", url: "https://www.cls.cn/" },
-            { label: "36氪 · 智算中心万卡/百卡建造成本拆解", url: "https://36kr.com/" }
-          ]
-        },
-        {
-          name: "整机月租金（市场基准）",
-          value: "¥4.2万/台·月",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "国内主流智算租赁市场 H20 8卡整机包月行情 ¥3.3–4.6万/月（折合单卡约 ¥5.6–7.8/小时）。",
-          sourceRefs: [
-            { label: "AutoDL 官网价目表（H20 单卡按时 ¥9.98/h 起）", url: "https://www.autodl.com/" },
-            { label: "阿里云 / 火山引擎 GPU 实例公开报价体系", url: "https://www.aliyun.com/" }
-          ]
-        },
-        {
-          name: "电费与高密机柜托管费",
-          value: "¥4.6万/台·年",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "H20 8卡均载 ~3.2kW × PUE 1.32 × 工业电价 ¥0.65–0.80/度（约 ¥2.4万/年）+ 8–10kW 高密 42U 机柜（每柜放2台）分摊 ¥2.2万/年。",
-          sourceRefs: [
-            { label: "国家电网/省发改委 · 工商业分时电价目录（东部 ¥0.7–0.9 / 西部 ¥0.4–0.5）", url: "https://www.ndrc.gov.cn/" },
-            { label: "NVIDIA H20 硬件规格（TDP 300–400W/卡）", url: "https://www.nvidia.com/" }
-          ]
-        },
-        {
-          name: "服务器会计折旧年限",
-          value: "5 年直线折旧（25万/年）",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "A 股上市算力租赁及 AIDC 公司固定资产（服务器/电子设备）普遍采用 3–5 年折旧（润泽科技核心算力设备 5 年），纯转租无自建机房毛利区间 15%–25%。",
-          sourceRefs: [
-            { label: "巨潮资讯网 · 润泽科技(300442) / 协创数据(300857) / 中贝通信(603220) 年报", url: "http://www.cninfo.com.cn/" }
-          ]
-        },
-        {
-          name: "基础运维人力与带宽分摊",
-          value: "¥1.8万/台·年（约占4.6%）",
-          tagType: "estimated",
-          tagLabel: "行业预估",
-          source: "按中等集群规模（50–100台）配置现场/远程运维及基础带宽经验值测算"
-        },
-        {
-          name: "全年平均出租率",
-          value: "78%（区间 72%–85%）",
-          tagType: "target",
-          tagLabel: "需努力做到",
-          source: "行业中小租赁商真实平均出租率仅 30%–55%；必须靠大客长约锁单做到 75%+ 才能稳住 15%–25% 毛利"
-        }
-      ]
-    },
-    idle_elastic: {
-      id: "idle_elastic",
-      title: "方向一 · 多机房闲时聚合 + 弹性卡时售卖",
+    idle__gpu_hour: {
+      id: "idle__gpu_hour",
+      code: "A1",
+      title: "A1 · 多机房闲时聚合 → 企业弹性 GPU 卡时",
       grossRange: "28% – 42%",
       netRange: "60% – 75%",
       unitBase: "测算基准：单张聚合 H20 卡每计费小时（标准化单位经济模型；4090/5090 池比例结构相近）",
@@ -124,75 +56,15 @@ const BENCHMARK_DATA = {
         }
       ]
     },
-    investor_coop: {
-      id: "investor_coop",
-      title: "方向二 · 1–2千万投资人共建机房代运营",
-      grossRange: "22% – 35%",
-      netRange: "55% – 78%",
-      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），叠加推理变现年总流水 ¥860万，平台纯分润 30%",
-      grossFormula: "总额法毛利率 = (年总流水 860万 − 资金方分成 602万 − 平台运维带宽 47.3万) ÷ 860万 = 24.5%",
-      netFormula: "净额法毛利率 = (平台分成收入 258万 − 平台运维带宽 47.3万) ÷ 258万 = 81.7%（计入专属交付支持后 55%–78%）",
-      caveat: "核心红线：以上毛利建立在“纯收益分润、硬件折旧与电费归属资金方”前提下；一旦签刚性保底条款，低谷期总额法毛利可骤降至负值。",
-      params: [
-        {
-          name: "1,500万投资节点多卡型配置（H20/H200/昇腾/4090）",
-          value: "H20约11台 · H200约4–5台 · 昇腾910B约8台",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "按智算节点公开 CAPEX 结构（服务器占 75%–78%，网络存储配电占 22%–25%）：1,500 万可配约 11 台 H20（¥110万/台）、4–5 台 H200（¥250万+/台）、8 台昇腾 910B（¥130–160万/台）、5–6 台昇腾 910C 或 54 台 4090/5090（¥22万/台）。",
-          sourceRefs: [
-            { label: "财联社 / 36氪 · H20 & H200 整机渠道报价与千万级节点拆解", url: "https://www.cls.cn/" },
-            { label: "国内算力云公开行情 · 昇腾 910B/910C 整机采购与租赁报价", url: "https://36kr.com/" }
-          ]
-        },
-        {
-          name: "资金方承担的电费与机柜",
-          value: "¥46万/年（不进平台成本）",
-          tagType: "sourced",
-          tagLabel: "有数据来源",
-          source: "11台 × (3.6kW × PUE 1.32 × 8760h × 负载系数 × 西部/二线电价 ¥0.52/度 + ¥2.4万高密机柜托管)，电价与机柜费参考“东数西算”园区公开资费。",
-          sourceRefs: [
-            { label: "国家发改委 · “东数西算”绿色算力枢纽电价政策（内蒙/贵州/青海 ¥0.4–0.55/度）", url: "https://www.ndrc.gov.cn/" }
-          ]
-        },
-        {
-          name: "代运营收益分成比例",
-          value: "运营方 30% / 资金方 70%",
-          tagType: "estimated",
-          tagLabel: "行业预估",
-          source: "一级市场算力代运营常见分成带为运营方 20%–35%（纯卡时代运营约 20%–25%，含推理加速变现可达 30%–35%）"
-        },
-        {
-          name: "运营方直接运维与出口带宽",
-          value: "¥47.3万/年（占总流水 5.5%）",
-          tagType: "estimated",
-          tagLabel: "行业预估",
-          source: "按出口带宽占流水 3.2%（¥27.5万）+ 远程运维/监控分摊 ¥1.8万/台·年（¥19.8万）估算"
-        },
-        {
-          name: "集群年化利用率与非保底谈判",
-          value: "利用率 ≥78% 且 0 刚性保底",
-          tagType: "target",
-          tagLabel: "需努力做到",
-          source: "必须做到 78%+ 利用率让投资人看到 ~30 个月回本预期，资金方才愿意接受“纯分润无保底”条款并持续复投"
-        },
-        {
-          name: "单名 SRE 运维管卡人效",
-          value: "≥1,500 卡/人",
-          tagType: "target",
-          tagLabel: "需努力做到",
-          source: "若 1,500 万小机房需派驻 2 名专职运维（年薪 ¥50万+），平台分成毛利将被直接吃掉 20pct"
-        }
-      ]
-    },
-    token_wholesale: {
-      id: "token_wholesale",
-      title: "方向三 · 开源模型 + 自研加速 → 模型厂商批发 Token",
-      grossRange: "38% – 58%",
-      netRange: "65% – 82%",
+    idle__token: {
+      id: "idle__token",
+      code: "A2",
+      title: "A2 · 多机房闲时聚合 → 开源加速批发 Token",
+      grossRange: "42% – 62%",
+      netRange: "72% – 86%",
       unitBase: "测算基准：单张闲时聚合 H20 卡跑开源大模型 + 自研加速引擎，向头部模型厂商批发 Token（每小时口径）",
       grossFormula: "总额法毛利率 = (单卡Token产值 ¥11.88 − 有效拿卡成本 ¥3.87 − 推理运维带宽 ¥1.31) ÷ ¥11.88 = 56.4%",
-      netFormula: "净额法毛利率 = (软件加速增值留存 ¥8.01 − 推理运维带宽 ¥1.31) ÷ ¥8.01 = 83.6%（混合代运营池综合 65%–82%）",
+      netFormula: "净额法毛利率 = (软件加速增值留存 ¥8.01 − 推理运维带宽 ¥1.31) ÷ ¥8.01 = 83.6%（区间 72%–86%）",
       caveat: "关键推导：单卡小时产值 ¥11.88 = 原生吞吐 300 tok/s × 加速倍率 2.2x × 3600秒 ÷ 10⁶ × 批发均价 ¥5.0/百万Token。若无加速（1.0x），产值仅 ¥5.40/时，毛利率跌至 15% 以下！",
       params: [
         {
@@ -200,7 +72,7 @@ const BENCHMARK_DATA = {
           value: "加权约 ¥9–¥14/百万Token",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "三家主流模型官方开放平台实时定价（如智谱 GLM 旗舰输入 ¥8/输出 ¥28，Kimi 推理旗舰输入 ¥6.5/输出 ¥27，DeepSeek 旗舰高峰输出 ¥27/闲时 5 折），按 3:1 输入输出加权约 ¥9–14/百万Token。",
+          source: "三家主流模型官方开放平台实时定价（智谱 GLM 旗舰输入 ¥8/输出 ¥28，Kimi 推理旗舰输入 ¥6.5/输出 ¥27，DeepSeek 旗舰高峰输出 ¥27/闲时 5 折），按 3:1 输入输出加权约 ¥9–14/百万Token。",
           sourceRefs: [
             { label: "DeepSeek 官方 API 定价文档", url: "https://api-docs.deepseek.com/quick_start/pricing" },
             { label: "智谱 AI BigModel 开放平台计费标准", url: "https://open.bigmodel.cn/pricing" },
@@ -212,7 +84,7 @@ const BENCHMARK_DATA = {
           value: "300 tok/s/卡（输入输出加权）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "参考 DeepSeek 开源周公开推理账单（8卡 H800 生产并发 Prefill 73.7k / Decode 14.8k tok/s，KV缓存命中 56.3%）及 SGLang/vLLM 官方 H20 FP8 压测基准，按 H20 算力/带宽比例与未深度调优生产并发折算。",
+          source: "参考 DeepSeek 开源周公开推理账单（8卡 H800 生产并发 Prefill 73.7k / Decode 14.8k tok/s，KV缓存命中 56.3%）及 SGLang/vLLM 官方 H20 FP8 压测基准折算。",
           sourceRefs: [
             { label: "DeepSeek 官方开源周 · 推理系统吞吐与成本利润率披露 (GitHub)", url: "https://github.com/deepseek-ai/open-infra-index" },
             { label: "SGLang 官方推理 Benchmark (GitHub)", url: "https://github.com/sgl-project/sglang" },
@@ -245,7 +117,243 @@ const BENCHMARK_DATA = {
           value: "拿卡 ≤48% 市场价 + 满足大厂 TTFT",
           tagType: "target",
           tagLabel: "需努力做到",
-          source: "若全用高价自持卡（无闲时折价）或大厂严苛首字延迟导致 Batch 拉不满，总额法毛利会回落至 35%–40%"
+          source: "若全用高价卡或大厂严苛首字延迟导致 Batch 拉不满，总额法毛利会回落至 35%–42%"
+        }
+      ]
+    },
+    investor__gpu_hour: {
+      id: "investor__gpu_hour",
+      code: "B1",
+      title: "B1 · 1–2千万投资人代运营 → 企业弹性 GPU 卡时",
+      grossRange: "18% – 28%",
+      netRange: "55% – 72%",
+      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），纯靠弹性卡时变现年流水 ¥405万，平台纯分润 25%",
+      grossFormula: "总额法毛利率 = (年卡时流水 405万 − 资金方75%分成 303.8万 − 平台运维带宽 25.1万) ÷ 405万 = 18.8%",
+      netFormula: "净额法毛利率 = (平台分成收入 101.3万 − 平台运维带宽 25.1万) ÷ 101.3万 = 75.2%（含专属客户支持后 55%–72%）",
+      caveat: "核心痛点：纯卖卡时单卡小时产值受限于市场租金（¥7.2/时），资金方扣电费机柜后年净现金流仅 ~¥258万，静态回本拉长至 5 年以上，难以形成持续募卡飞轮。",
+      params: [
+        {
+          name: "1,500万投资节点多卡型配置",
+          value: "H20约11台 · H200约4–5台 · 昇腾910B约8台",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "按智算节点公开 CAPEX 结构（服务器占 75%–78%，网络存储配电占 22%–25%）核算各主流卡型规模。",
+          sourceRefs: [
+            { label: "财联社 / 36氪 · H20 & H200 渠道报价与节点拆解", url: "https://www.cls.cn/" },
+            { label: "AutoDL 算力云官网 · 弹性 GPU 按时价目表", url: "https://www.autodl.com/" }
+          ]
+        },
+        {
+          name: "弹性 GPU 卡时对外售价",
+          value: "¥7.20/卡·时（H20 市场弹性基准）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "对标国内主流弹性算力云公开价目表与 B 端企业长短租折扣行情。",
+          sourceRefs: [
+            { label: "AutoDL / 火山引擎 GPU 公开定价体系", url: "https://www.volcengine.com/" }
+          ]
+        },
+        {
+          name: "纯卡时代运营分成比例",
+          value: "运营方 25% / 资金方 75%",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "纯卡时租赁技术附加值偏低，资金方议价权较强，平台分成通常压在 20%–28%"
+        },
+        {
+          name: "平台直接运维与出口带宽",
+          value: "¥25.1万/年（占总流水 6.2%）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "按出口带宽占流水 3.2%（¥13.0万）+ 远程运维分摊 ¥1.1万/台·年（¥12.1万）估算"
+        },
+        {
+          name: "集群年化利用率与非保底底线",
+          value: "利用率 ≥76% 且严禁刚性保底",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "必须通过大客长约维持高利用率，同时绝不签固定回报保底，否则容易在行情低谷倒贴折旧"
+        }
+      ]
+    },
+    investor__token: {
+      id: "investor__token",
+      code: "B2",
+      title: "B2 · 1–2千万投资人代运营 → 开源加速批发 Token",
+      grossRange: "22% – 35%",
+      netRange: "65% – 82%",
+      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），部署 2.4x 推理加速批发 Token 年流水 ¥860万，平台分润 30%",
+      grossFormula: "总额法毛利率 = (年总流水 860万 − 资金方70%分成 602万 − 平台运维带宽 47.3万) ÷ 860万 = 24.5%",
+      netFormula: "净额法毛利率 = (平台分成收入 258万 − 平台运维带宽 47.3万) ÷ 258万 = 81.7%（计入专属交付支持后 65%–82%）",
+      caveat: "规模飞轮关键：靠加速软件把单台年产值从 ¥37万拉升至 ¥78万，资金方扣电柜后年净现金流达 ~¥556万（约 32 个月回本），同时平台享有轻资产高净额毛利。",
+      params: [
+        {
+          name: "1,500万投资节点多卡型配置（H20/H200/昇腾/4090）",
+          value: "H20约11台 · H200约4–5台 · 昇腾910B约8台",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "按智算节点公开 CAPEX 结构（服务器占 75%–78%，网络存储配电占 22%–25%）：1,500 万可配约 11 台 H20（¥110万/台）、4–5 台 H200（¥250万+/台）、8 台昇腾 910B（¥130–160万/台）、5–6 台昇腾 910C 或 54 台 4090/5090（¥22万/台）。",
+          sourceRefs: [
+            { label: "财联社 / 36氪 · H20 & H200 整机渠道报价与千万级节点拆解", url: "https://www.cls.cn/" },
+            { label: "国内算力云公开行情 · 昇腾 910B/910C 整机采购与租赁报价", url: "https://36kr.com/" }
+          ]
+        },
+        {
+          name: "资金方承担的电费与机柜",
+          value: "¥46万/年（不进平台成本）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "11台 × (3.6kW × PUE 1.32 × 8760h × 负载系数 × 西部/二线电价 ¥0.52/度 + ¥2.4万高密机柜托管)，电价与机柜费参考“东数西算”园区公开资费。",
+          sourceRefs: [
+            { label: "国家发改委 · “东数西算”绿色算力枢纽电价政策（内蒙/贵州/青海 ¥0.4–0.55/度）", url: "https://www.ndrc.gov.cn/" }
+          ]
+        },
+        {
+          name: "代运营收益分成比例",
+          value: "运营方 30% / 资金方 70%",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "叠加自研推理加速把集群产值翻倍后，平台议价权显著增强，分成可谈到 30%–35%"
+        },
+        {
+          name: "运营方直接运维与出口带宽",
+          value: "¥47.3万/年（占总流水 5.5%）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "按出口带宽占流水 3.2%（¥27.5万）+ 远程运维/监控分摊 ¥1.8万/台·年（¥19.8万）估算"
+        },
+        {
+          name: "加速吞吐 2.4x + 利用率 ≥78% + 非保底",
+          value: "资金方 ~32 个月回本且 0 刚性保底",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "必须同时做到高加速倍率与高利用率，用透明回本账本驱动投资人接受纯分润并持续复投"
+        },
+        {
+          name: "单名 SRE 运维管卡人效",
+          value: "≥1,500 卡/人",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "若 1,500 万小机房需派驻 2 名专职运维（年薪 ¥50万+），平台分成毛利将被直接吃掉 20pct"
+        }
+      ]
+    },
+    self__gpu_hour: {
+      id: "self__gpu_hour",
+      code: "C1",
+      title: "C1 · 对照组：自购重资产 → 企业弹性 GPU 卡时",
+      grossRange: "15% – 25%",
+      netRange: "不适用（自持硬件）",
+      unitBase: "测算基准：单台自购 H20 8卡整机（含网络存储分摊落地价 ¥125万，按上市公司主流 5 年折旧，年度口径）",
+      grossFormula: "总额法毛利率 = (年租金营收 39.3万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 运维带宽 1.8万) ÷ 39.3万 = 20.1%",
+      netFormula: "净额法：不适用（硬件属表内自有固定资产，全额确认租金收入与折旧成本）",
+      caveat: "警示：若按更严苛的 3 年加速折旧（41.7万/年），传统纯裸金属转租在 ¥4.2万/月租金下几乎零毛利甚至倒挂。",
+      params: [
+        {
+          name: "H20 8卡整机落地价（含IB网络分摊）",
+          value: "¥125万/台（裸机110万）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "H20 8卡 SXM 裸机市场价 ¥100–120万/台，叠加 400G IB 交换机与存储约占整机 15%–22%。",
+          sourceRefs: [
+            { label: "财联社 · 2025–2026 H20 服务器渠道与智算招标报道", url: "https://www.cls.cn/" },
+            { label: "36氪 · 智算中心万卡/百卡建造成本拆解", url: "https://36kr.com/" }
+          ]
+        },
+        {
+          name: "整机月租金（市场基准）",
+          value: "¥4.2万/台·月",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "国内主流智算租赁市场 H20 8卡整机包月行情 ¥3.3–4.6万/月（折合单卡约 ¥5.6–7.8/小时）。",
+          sourceRefs: [
+            { label: "AutoDL 官网价目表（H20 单卡按时 ¥9.98/h 起）", url: "https://www.autodl.com/" },
+            { label: "阿里云 / 火山引擎 GPU 实例公开报价体系", url: "https://www.aliyun.com/" }
+          ]
+        },
+        {
+          name: "电费与高密机柜托管费",
+          value: "¥4.6万/台·年",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "H20 8卡均载 ~3.2kW × PUE 1.32 × 工业电价 ¥0.65–0.80/度（约 ¥2.4万/年）+ 8–10kW 高密 42U 机柜分摊 ¥2.2万/年。",
+          sourceRefs: [
+            { label: "国家电网/省发改委 · 工商业分时电价目录", url: "https://www.ndrc.gov.cn/" },
+            { label: "NVIDIA H20 硬件规格（TDP 300–400W/卡）", url: "https://www.nvidia.com/" }
+          ]
+        },
+        {
+          name: "服务器会计折旧年限",
+          value: "5 年直线折旧（25万/年）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "A 股上市算力租赁及 AIDC 公司固定资产（服务器/电子设备）普遍采用 3–5 年折旧（润泽科技核心算力设备 5 年），纯转租毛利区间 15%–25%。",
+          sourceRefs: [
+            { label: "巨潮资讯网 · 润泽科技(300442) / 协创数据(300857) / 中贝通信(603220) 年报", url: "http://www.cninfo.com.cn/" }
+          ]
+        },
+        {
+          name: "基础运维人力与带宽分摊",
+          value: "¥1.8万/台·年（约占4.6%）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "按中等集群规模（50–100台）配置现场/远程运维及基础带宽经验值测算"
+        },
+        {
+          name: "全年平均出租率",
+          value: "78%（区间 72%–85%）",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "行业中小租赁商真实平均出租率仅 30%–55%；必须靠大客长约锁单做到 75%+ 才能稳住 15%–25% 毛利"
+        }
+      ]
+    },
+    self__token: {
+      id: "self__token",
+      code: "C2",
+      title: "C2 · 对照组：自购重资产 → 开源加速批发 Token",
+      grossRange: "35% – 52%",
+      netRange: "不适用（自持硬件）",
+      unitBase: "测算基准：单台自购 H20 8卡整机（落地价 ¥125万，5年折旧），部署 2.2x 加速引擎批发 Token（年度口径）",
+      grossFormula: "总额法毛利率 = (年Token产值 62.3万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 推理运维带宽 4.2万) ÷ 62.3万 = 45.7%",
+      netFormula: "净额法：不适用（自持固定资产，全额确认 Token 营收与表内硬件折旧）",
+      caveat: "对比价值：与 C1 同一台自购硬件，仅凭“推理加速软件把卡时转为 Token”，毛利率即从 20.1% 跃升至 45.7%；但重资产扩张受限于自有资本且需自担 3 年硬件贬值风险。",
+      params: [
+        {
+          name: "H20 8卡整机落地价与 5 年会计折旧",
+          value: "¥125万/台 → ¥25.0万/年折旧",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "整机渠道落地价与 A 股上市算力公司电子设备 5 年折旧会计政策一致。",
+          sourceRefs: [
+            { label: "财联社 · H20 服务器报价报道", url: "https://www.cls.cn/" },
+            { label: "巨潮资讯网 · 润泽科技(300442) / 协创数据(300857) 年报", url: "http://www.cninfo.com.cn/" }
+          ]
+        },
+        {
+          name: "单卡基准推理吞吐与模型公开 API 价",
+          value: "300 tok/s/卡 · 零售加权 ¥9–14/百万",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "参考 DeepSeek 开源周公开推理账单、SGLang/vLLM 压测基准及 DeepSeek/智谱/Kimi 官方定价。",
+          sourceRefs: [
+            { label: "DeepSeek 官方推理账单与 API 定价", url: "https://api-docs.deepseek.com/quick_start/pricing" },
+            { label: "SGLang 官方 Benchmark (GitHub)", url: "https://github.com/sgl-project/sglang" }
+          ]
+        },
+        {
+          name: "模型厂商 Token 批发价与推理运维带宽",
+          value: "批发 ¥5.0/百万 · 运维带宽 ¥4.2万/台·年",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "按零售价约 48% 批发结算，推理网关/KV存储与流式出口带宽约占产值 6.7%"
+        },
+        {
+          name: "自研推理加速倍率 × 全年利用率",
+          value: "加速 2.2x × 利用率 78%（有效52,476卡时/台）",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "单台年产值 ¥62.3万 = 52,476卡时 × ¥11.88/卡·时；若无加速（1.0x）年产值仅 ¥28.3万，连折旧都覆盖不了"
         }
       ]
     }
