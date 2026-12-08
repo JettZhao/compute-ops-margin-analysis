@@ -40,6 +40,7 @@
       drawer.innerHTML = "";
       buttons.forEach((b) => {
         b.classList.remove("active");
+        b.blur();
         const hint = b.querySelector(".kpi-click-hint");
         if (hint) hint.textContent = "查公式与溯源 ▾";
       });

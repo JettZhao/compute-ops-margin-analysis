@@ -286,11 +286,6 @@ body {
   flex-direction: column;
 }
 
-.highlight-card {
-  border-color: color-mix(in srgb, var(--emerald) 55%, var(--border));
-  background: linear-gradient(160deg, color-mix(in srgb, var(--emerald) 8%, var(--bg-card)), var(--bg-card));
-}
-
 .kpi-label {
   font-size: 12.5px;
   color: var(--text-muted);
@@ -365,7 +360,16 @@ body {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  outline: none;
   transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.kpi-clickable:focus {
+  outline: none;
+}
+
+.kpi-clickable:focus-visible {
+  border-color: var(--cyan);
 }
 
 .kpi-clickable:hover {
