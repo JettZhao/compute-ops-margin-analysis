@@ -587,48 +587,56 @@
       </div>
     </section>
 
-    <!-- Section 6: 八大核心变量敏感性与风控清单 -->
+    <!-- Section 6: 动态敏感性龙卷风 + 运营负责人精细化提毛利作战台 -->
     <section id="sensitivity" class="section">
       <div class="section-header">
         <div>
           <span class="section-num">06</span>
-          <h2>影响毛利率的八大核心变量与经营风控清单</h2>
+          <h2>动态敏感性排序与算力运营负责人精细化提毛利作战台</h2>
         </div>
-        <p class="section-desc">以 42% 综合毛利率为基准，量化各经营变量对毛利率（百分点 pct）的正负向弹性与实操对策。</p>
+        <p class="section-desc">龙卷风图直接联动上方模拟器公式实时测算“先抓什么最值钱”，下方展开五大运营战场 × 20 项可落地的微观提毛利动作。</p>
       </div>
 
-      <div class="risk-layout">
-        <div class="panel">
-          <h3>毛利率敏感性龙卷风图（Δ 百分点 pct）</h3>
-          <div id="tornadoChart" class="tornado-box">
-            <!-- JS 动态渲染 -->
+      <!-- Part A: 动态公式驱动龙卷风图 -->
+      <div class="panel tornado-section-panel">
+        <div class="panel-head-inline">
+          <h3>毛利率敏感性龙卷风图（联动上方模拟器实时计算 · Δ 百分点 pct）</h3>
+          <span class="cluster-badge" id="tornadoBaseBadge">当前基准毛利率：--%</span>
+        </div>
+
+        <div class="method-explainer">
+          <div>
+            <strong>为什么用龙卷风图？</strong>将所有变量按<strong>“毛利波动总跨度”从高到低排序</strong>（上宽下窄呈龙卷风形），让运营负责人一眼识别排名前 2–3 位的“生死抓手”，避免在只能抠出 1pct 的边角上浪费研发和团队精力。
+          </div>
+          <div class="method-formula">
+            <strong>计算公式（控制变量法）：</strong>
+            <code>Δ pct = 单变量调至悲观/乐观值后的毛利率 − 当前基准毛利率</code>（其余参数锁定为上方模拟器当前设置；切换上方场景预设可实时看各模式下的抓手排序变化）
           </div>
         </div>
 
-        <div class="panel playbook-panel">
-          <h3>算力运营方稳住 40%+ 毛利的核心打法（Playbook）</h3>
-          <ol class="playbook-list">
-            <li>
-              <strong>死守“非保底”分润底线，拒绝表外刚性兑付</strong>
-              <p>面对 1,000–2,000 万级投资人，采用“纯收益分成 + 透明账本 + 超额台阶激励”，绝不签署固定年化保底协议，避免行业低谷期将轻资产平台拖入流动性危机。</p>
-            </li>
-            <li>
-              <strong>把“推理加速”而非“倒卖卡时”作为核心定价锚</strong>
-              <p>持续迭代 FP8/INT4 量化、PD 分离、跨请求 KV Cache 复用与异构路由，将有效吞吐维持在开源默认框架的 1.8x–2.5x 以上，用技术代差对冲每年 50%+ 的 Token 零售价通缩。</p>
-            </li>
-            <li>
-              <strong>昼夜混部与双向削峰，拉平 24 小时利用率曲线</strong>
-              <p>白天高峰时段高价承接头部模型厂商 C/B 端波峰 Token；夜间低谷时段自动切换为离线批处理、合成数据生成、微调或海外时区 API 流量，将集群日均利用率稳定在 75%+。</p>
-            </li>
-            <li>
-              <strong>冷热分层：代运营集群扛 SLA，闲时算力池扛弹性波峰</strong>
-              <p>用投资人共建的稳定机房承接大客户长约与低延迟核心流量，用低成本企业闲时算力吸收突发尖峰（Bursting），既满足模型厂商苛刻的 TTFT/SLA，又最大化拉低综合算力成本。</p>
-            </li>
-            <li>
-              <strong>警惕单一模型大厂依赖，拓展多元 B 端与垂类 Agent 出口</strong>
-              <p>头部模型厂商具备极强议价权与自建集群替代能力，需同步沉淀垂直行业 AI 应用商与长尾 Agent 客户，形成“大厂保基本盘利用 + 中小 B 提毛利上限”的组合结构。</p>
-            </li>
-          </ol>
+        <div id="tornadoChart" class="tornado-box">
+          <!-- JS 根据 computeEconomics 实时动态渲染 -->
+        </div>
+      </div>
+
+      <!-- Part B: 算力运营负责人 五大精细化运营战场 × 20项微观抓手 -->
+      <div class="panel ops-playbook-section">
+        <div class="panel-head-inline">
+          <div>
+            <h3 style="margin-bottom:4px;">算力运营负责人（Head of Compute Ops）精细化提毛利作战矩阵</h3>
+            <p class="mini-note" style="margin:0;">按五大运营职能拆解 20 个微观毛利漏损点、监控 KPI 与一线实操抓手</p>
+          </div>
+          <span class="pill pill-accent">5 大战场 · 20 项抓手</span>
+        </div>
+
+        <div class="ops-tabs" id="opsDomainTabs">
+          <!-- JS 动态渲染 -->
+        </div>
+        <div class="ops-domain-banner" id="opsDomainBanner">
+          <!-- JS 动态渲染 -->
+        </div>
+        <div class="ops-levers-grid" id="opsLeversGrid">
+          <!-- JS 动态渲染 -->
         </div>
       </div>
     </section>

@@ -552,6 +552,7 @@
 
     renderWaterfall(res);
     renderHeatmap();
+    renderDynamicTornado(res);
   }
 
   function initPresets() {
@@ -626,34 +627,287 @@
   }
 
   // -------------------------
-  // 8. 敏感性龙卷风图渲染
+  // 8. 动态敏感性龙卷风图（直接由当前模拟器公式控制变量法实时算得）
   // -------------------------
-  function renderTornado() {
+  function renderDynamicTornado(baseRes) {
     const box = document.getElementById("tornadoChart");
-    const maxAbs = 30;
-    box.innerHTML = BENCHMARK_DATA.sensitivityFactors
-      .map((f) => {
-        const negW = Math.min(100, (Math.abs(f.lowImpact) / maxAbs) * 100);
-        const posW = Math.min(100, (Math.abs(f.highImpact) / maxAbs) * 100);
+    const badge = document.getElementById("tornadoBaseBadge");
+    const baseGm = baseRes.grossMarginPct;
+    const modeLabel =
+      state.supplyMode === "self"
+        ? "自购重资产"
+        : state.accountingMethod === "gross"
+        ? "总额法"
+        : "净额法";
+    badge.textContent = `当前基准毛利率：${baseGm.toFixed(1)}%（${modeLabel}）`;
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    // 根据当前供给模式与变现方向，动态构造单变量测试集（每项含悲观/乐观参数与精准计算）
+    const tests = [];
+
+    if (state.monetizationMode === "token") {
+      const lowAcc = clamp(+(state.accelMultiplier * 0.65).toFixed(1), 1.0, 3.2);
+      const highAcc = clamp(+(state.accelMultiplier * 1.35).toFixed(1), 1.0, 3.2);
+      tests.push({
+        name: "自研推理加速吞吐倍率",
+        category: "推理引擎",
+        baseText: `${Number(state.accelMultiplier).toFixed(1)}x`,
+        lowText: `${lowAcc.toFixed(1)}x`,
+        highText: `${highAcc.toFixed(1)}x`,
+        lowGm: computeEconomics({ ...state, accelMultiplier: lowAcc }).grossMarginPct,
+        highGm: computeEconomics({ ...state, accelMultiplier: highAcc }).grossMarginPct
+      });
+
+      const lowTok = clamp(+(state.tokenPricePerM * 0.7).toFixed(1), 2.0, 10.0);
+      const highTok = clamp(+(state.tokenPricePerM * 1.25).toFixed(1), 2.0, 10.0);
+      tests.push({
+        name: "Token 加权批发成交均价",
+        category: "商业定价",
+        baseText: `¥${Number(state.tokenPricePerM).toFixed(1)}/百万`,
+        lowText: `¥${lowTok.toFixed(1)} (-30%)`,
+        highText: `¥${highTok.toFixed(1)} (+25%)`,
+        lowGm: computeEconomics({ ...state, tokenPricePerM: lowTok }).grossMarginPct,
+        highGm: computeEconomics({ ...state, tokenPricePerM: highTok }).grossMarginPct
+      });
+    } else {
+      const lowDisc = clamp(state.cardPriceDiscount - 18, 60, 125);
+      const highDisc = clamp(state.cardPriceDiscount + 15, 60, 125);
+      tests.push({
+        name: "企业弹性 GPU 卡时售价系数",
+        category: "商业定价",
+        baseText: `${state.cardPriceDiscount}%`,
+        lowText: `${lowDisc}%`,
+        highText: `${highDisc}%`,
+        lowGm: computeEconomics({ ...state, cardPriceDiscount: lowDisc }).grossMarginPct,
+        highGm: computeEconomics({ ...state, cardPriceDiscount: highDisc }).grossMarginPct
+      });
+    }
+
+    const lowUtil = clamp(state.utilization - 22, 35, 95);
+    const highUtil = clamp(state.utilization + 14, 35, 95);
+    tests.push({
+      name: "集群综合利用率（昼夜混部与削峰）",
+      category: "调度运营",
+      baseText: `${state.utilization}%`,
+      lowText: `${lowUtil}%`,
+      highText: `${highUtil}%`,
+      lowGm: computeEconomics({ ...state, utilization: lowUtil }).grossMarginPct,
+      highGm: computeEconomics({ ...state, utilization: highUtil }).grossMarginPct
+    });
+
+    if (state.supplyMode === "idle") {
+      const highBuy = clamp(state.idleBuyRatio + 16, 30, 78); // 采购价越高毛利越低
+      const lowBuy = clamp(state.idleBuyRatio - 12, 30, 78);
+      tests.push({
+        name: "闲时算力采购折扣率（拿卡成本）",
+        category: "供给采购",
+        baseText: `${state.idleBuyRatio}%`,
+        lowText: `涨至 ${highBuy}%`,
+        highText: `压至 ${lowBuy}%`,
+        lowGm: computeEconomics({ ...state, idleBuyRatio: highBuy }).grossMarginPct,
+        highGm: computeEconomics({ ...state, idleBuyRatio: lowBuy }).grossMarginPct
+      });
+    } else if (state.supplyMode === "investor") {
+      const lowShare = clamp(state.operatorShare - 8, 15, 45);
+      const highShare = clamp(state.operatorShare + 10, 15, 45);
+      tests.push({
+        name: "代运营收益分成比例（合同条款）",
+        category: "商务条款",
+        baseText: `${state.operatorShare}%`,
+        lowText: `降至 ${lowShare}%`,
+        highText: `提至 ${highShare}%`,
+        lowGm: computeEconomics({ ...state, operatorShare: lowShare }).grossMarginPct,
+        highGm: computeEconomics({ ...state, operatorShare: highShare }).grossMarginPct
+      });
+
+      // 额外测算：若对投资人承诺刚性保底（按36月回本保底支付）在低谷时的风险冲击
+      const lowUtilRes = computeEconomics({ ...state, utilization: lowUtil });
+      const guaranteedPayout = lowUtilRes.actualInvestmentWan / 3 + lowUtilRes.idcOpexWan;
+      const shockProfit = lowUtilRes.poolGrossRevenueWan - guaranteedPayout - lowUtilRes.operatorDirectOpsWan;
+      const shockGm =
+        lowUtilRes.recognizedRevenueWan > 0
+          ? (shockProfit / lowUtilRes.recognizedRevenueWan) * 100
+          : -40;
+      tests.push({
+        name: "投资人保底条款风险（纯分润 vs 刚性保底）",
+        category: "致命风控",
+        baseText: "纯收益分润",
+        lowText: `签保底+利用率跌至${lowUtil}%`,
+        highText: "坚持纯分润无保底",
+        lowGm: clamp(shockGm, -60, baseGm),
+        highGm: baseGm
+      });
+    }
+
+    // 运维带宽与计费漏损（模拟将运维/带宽优化 -40% vs 失控 +60%）
+    const opsSavedGm =
+      baseRes.recognizedRevenueWan > 0
+        ? ((baseRes.grossProfitWan + baseRes.operatorDirectOpsWan * 0.4) / baseRes.recognizedRevenueWan) * 100
+        : baseGm;
+    const opsLeakGm =
+      baseRes.recognizedRevenueWan > 0
+        ? ((baseRes.grossProfitWan - baseRes.operatorDirectOpsWan * 0.65) / baseRes.recognizedRevenueWan) * 100
+        : baseGm;
+    tests.push({
+      name: "公网带宽、AIOps 人效与计费漏损控制",
+      category: "SRE与审计",
+      baseText: `${baseRes.operatorDirectOpsWan.toFixed(0)}万/年`,
+      lowText: "失控 +65%",
+      highText: "精益压缩 -40%",
+      lowGm: opsLeakGm,
+      highGm: opsSavedGm
+    });
+
+    if (state.supplyMode === "self") {
+      tests.push({
+        name: "机房综合电价（西部绿电 vs 东部商电）",
+        category: "基建能耗",
+        baseText: `¥${Number(state.electricityPrice).toFixed(2)}/度`,
+        lowText: "¥0.92/度",
+        highText: "¥0.38/度",
+        lowGm: computeEconomics({ ...state, electricityPrice: 0.92 }).grossMarginPct,
+        highGm: computeEconomics({ ...state, electricityPrice: 0.38 }).grossMarginPct
+      });
+    }
+
+    // 计算 Δ pct 并按总影响跨度降序排列（形成严格龙卷风形状）
+    const rows = tests
+      .map((t) => {
+        const dLow = +(t.lowGm - baseGm).toFixed(1);
+        const dHigh = +(t.highGm - baseGm).toFixed(1);
+        const neg = Math.min(0, dLow, dHigh);
+        const pos = Math.max(0, dLow, dHigh);
+        return { ...t, dLow, dHigh, neg, pos, span: Math.abs(neg) + Math.abs(pos) };
+      })
+      .sort((a, b) => b.span - a.span);
+
+    const maxAbs = Math.max(12, ...rows.map((r) => Math.max(Math.abs(r.neg), Math.abs(r.pos))));
+
+    box.innerHTML = rows
+      .map((r) => {
+        const negW = r.neg < 0 ? Math.min(100, (Math.abs(r.neg) / maxAbs) * 100) : 0;
+        const posW = r.pos > 0 ? Math.min(100, (Math.abs(r.pos) / maxAbs) * 100) : 0;
         return `
           <div class="tornado-item">
             <div class="tornado-head">
-              <span class="tornado-title">${f.name}</span>
-              <span class="tornado-cat">${f.category}</span>
+              <span class="tornado-title">${r.name}</span>
+              <div class="tornado-meta-right">
+                <span>当前值：<strong>${r.baseText}</strong></span>
+                <span class="tornado-cat">${r.category}</span>
+              </div>
             </div>
             <div class="tornado-bar-wrap">
               <div class="tornado-left">
-                <div class="tornado-neg" style="width:${negW}%">${f.lowImpact}pct</div>
+                ${
+                  negW > 0
+                    ? `<div class="tornado-neg" style="width:${negW}%">${r.neg.toFixed(1)}pct</div>`
+                    : `<span class="tornado-zero">0</span>`
+                }
               </div>
               <div class="tornado-axis"></div>
               <div class="tornado-right">
-                <div class="tornado-pos" style="width:${posW}%">+${f.highImpact}pct</div>
+                ${
+                  posW > 0
+                    ? `<div class="tornado-pos" style="width:${posW}%">+${r.pos.toFixed(1)}pct</div>`
+                    : `<span class="tornado-zero">0</span>`
+                }
               </div>
             </div>
-            <div class="tornado-note">${f.note}</div>
+            <div class="tornado-calc-line">
+              <span>悲观：${r.lowText} → 毛利率 <span class="neg-txt">${r.lowGm.toFixed(1)}%</span>（${r.dLow >= 0 ? "+" : ""}${r.dLow.toFixed(1)}pct）</span>
+              <span>乐观：${r.highText} → 毛利率 <span class="pos-txt">${r.highGm.toFixed(1)}%</span>（${r.dHigh >= 0 ? "+" : ""}${r.dHigh.toFixed(1)}pct）</span>
+            </div>
           </div>
         `;
       })
+      .join("");
+  }
+
+  // -------------------------
+  // 9. 算力运营负责人 · 五大精细化运营战场渲染
+  // -------------------------
+  let activeOpsDomain = "supply";
+
+  function renderOpsPlaybook() {
+    const tabsEl = document.getElementById("opsDomainTabs");
+    const bannerEl = document.getElementById("opsDomainBanner");
+    const gridEl = document.getElementById("opsLeversGrid");
+
+    const tabItems = [
+      ...BENCHMARK_DATA.opsDomains.map((d) => ({ id: d.id, label: d.name, count: d.levers.length })),
+      { id: "all", label: "全部 20 项总览", count: 20 }
+    ];
+
+    tabsEl.innerHTML = tabItems
+      .map(
+        (t) =>
+          `<button type="button" class="ops-tab-btn ${t.id === activeOpsDomain ? "active" : ""}" data-domain="${t.id}">${
+            t.label
+          } <span style="opacity:0.7;font-size:11px;">(${t.count})</span></button>`
+      )
+      .join("");
+
+    tabsEl.querySelectorAll(".ops-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeOpsDomain = btn.dataset.domain;
+        renderOpsPlaybook();
+      });
+    });
+
+    if (activeOpsDomain === "all") {
+      bannerEl.innerHTML = `
+        <div class="ops-banner-left">
+          <strong>全景 20 项精细化提毛利抓手</strong>
+          <span style="color:var(--text-muted);">覆盖供给采购、调度编排、推理加速、商业定价与 SRE 漏损治理全链路</span>
+        </div>
+        <div class="ops-banner-meta">
+          <span class="pill pill-accent">建议按“推理加速 → 潮汐混部 → 供给结构 → 漏损审计”排优先级</span>
+        </div>
+      `;
+    } else {
+      const dom = BENCHMARK_DATA.opsDomains.find((d) => d.id === activeOpsDomain);
+      bannerEl.innerHTML = `
+        <div class="ops-banner-left">
+          <strong>${dom.name}</strong>
+          <span style="color:var(--text-muted);">${dom.desc}</span>
+        </div>
+        <div class="ops-banner-meta">
+          <span class="pill pill-muted">责任团队：${dom.owner}</span>
+          <span class="pill pill-accent">综合毛利潜力 ${dom.totalLift}</span>
+        </div>
+      `;
+    }
+
+    const leversToShow =
+      activeOpsDomain === "all"
+        ? BENCHMARK_DATA.opsDomains.flatMap((d) => d.levers.map((l) => ({ ...l, domainName: d.name })))
+        : BENCHMARK_DATA.opsDomains.find((d) => d.id === activeOpsDomain).levers;
+
+    gridEl.innerHTML = leversToShow
+      .map(
+        (l) => `
+      <article class="lever-card">
+        <div class="lever-head">
+          <div class="lever-title-wrap">
+            <span class="lever-code">${l.code}</span>
+            <h4 class="lever-title">${l.title}</h4>
+          </div>
+          <span class="lever-lift">${l.lift}</span>
+        </div>
+        <div class="lever-kpi-row">
+          <span>核心 KPI：<strong>${l.kpi}</strong></span>
+          <span>落地难度：<strong>${l.effort}</strong></span>
+        </div>
+        <div class="lever-detail">
+          <span class="tag-leak">毛利漏损点：</span>${l.leak}
+        </div>
+        <div class="lever-detail">
+          <span class="tag-act">精细化动作：</span>${l.action}
+        </div>
+      </article>
+    `
+      )
       .join("");
   }
 
@@ -666,5 +920,5 @@
   initPresets();
   bindSimulatorEvents();
   updateSimulator();
-  renderTornado();
+  renderOpsPlaybook();
 })();
