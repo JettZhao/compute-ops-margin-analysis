@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-glossary" />
+  <link rel="stylesheet" href="styles.css?v=20261208-onboard" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -431,6 +431,10 @@
               <span>结构性毛利损耗</span>
               <strong class="text-amber">冷启动空转 + 跨机房带宽 + 抢占重试（合计扣减 5%–8% 毛利）</strong>
             </div>
+            <div class="metric-row">
+              <span>一次性接入实施成本</span>
+              <strong>约 ¥3–10万/机房（需自动化一键并网，否则小散机房接一个亏一个）</strong>
+            </div>
           </div>
           <div class="insight-box">
             <strong>毛利本质：</strong>赚取的是<strong>“时间碎片与信息不对称套利”</strong>。由于单点随时可能被原主收回，必须依靠调度软件的跨节点容灾与秒级漂移来掩盖底层不稳定，才能卖出接近标准云的价格。
@@ -485,7 +489,7 @@
             <div class="ledger-box ledger-op">
               <h4>运营方（平台）账本</h4>
               <ul>
-                <li><strong>承担成本：</strong>调度/加速软件摊销 + 远程运维人力 + 商务交付（无重资产折旧）。</li>
+                <li><strong>承担成本：</strong>调度/加速软件摊销 + 远程运维人力 + 一次性机房实施交付（约 ¥15–35万/节点，国产昇腾偏上限，按合同期摊入 COGS）。</li>
                 <li><strong>收入来源：</strong>基础托管运维费 + 25%–35% 收益分成（或超额业绩分成）。</li>
                 <li><strong>致命红线：</strong><span class="text-rose">绝不可签刚性保底回报！</span>一旦承诺保底，代运营立刻异化为高息表外融资租赁。</li>
               </ul>
@@ -718,6 +722,14 @@
               </div>
               <input id="elecSlider" type="range" min="0.38" max="0.95" step="0.02" value="0.52" />
             </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="onboardingSlider">一次性接入/实施交付成本（按合作期摊入COGS）</label>
+                <span id="onboardingVal" class="slider-val">25 万元</span>
+              </div>
+              <input id="onboardingSlider" type="range" min="0" max="60" step="2" value="25" />
+            </div>
           </div>
         </div>
 
@@ -775,7 +787,7 @@
           <span class="section-num">06</span>
           <h2>动态敏感性排序与算力运营负责人精细化提毛利作战台</h2>
         </div>
-        <p class="section-desc">龙卷风图与下方「全链路 6 大环节 × 29 项微观抓手」严格一一对齐，支持按「年毛利额（万元）」与「毛利率（pct）」双视角看清内部团队可控抓手的真实杠杆。</p>
+        <p class="section-desc">龙卷风图与下方「全链路 6 大环节 × 30 项微观抓手」严格一一对齐，支持按「年毛利额（万元）」与「毛利率（pct）」双视角看清内部团队可控抓手的真实杠杆。</p>
       </div>
 
       <!-- Part A: 动态公式驱动龙卷风图（与全链路 01–06 严格一一对齐） -->
@@ -807,7 +819,7 @@
             <h3 style="margin-bottom:4px;">算力运营负责人（Head of Compute Ops）全链路精细化提毛利作战台</h3>
             <p class="mini-note" style="margin:0;">严格按「算力建池 → 并网质检 → 弹性调度 → 推理加速 → 商业定价 → SRE与计费闭环」全链路流转顺序自然拆解，不凑数</p>
           </div>
-          <span class="pill pill-accent" id="opsTotalBadge">全链路 6 环节 · 29 项微观抓手</span>
+          <span class="pill pill-accent" id="opsTotalBadge">全链路 6 环节 · 30 项微观抓手</span>
         </div>
 
         <div class="ops-tabs ops-chain-tabs" id="opsDomainTabs">
@@ -833,7 +845,7 @@
   <!-- 全局专业名词悬浮解释气泡 -->
   <div id="glossaryTooltip" class="glossary-tooltip hidden" role="tooltip" aria-hidden="true"></div>
 
-  <script src="data.js?v=20261208-glossary"></script>
-  <script src="app.js?v=20261208-glossary"></script>
+  <script src="data.js?v=20261208-onboard"></script>
+  <script src="app.js?v=20261208-onboard"></script>
 </body>
 </html>

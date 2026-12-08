@@ -407,6 +407,11 @@
     // 硬件年度直线折旧（万元/年）
     const annualDepreciationWan = actualInvestmentWan / (spec.depreciationMonths / 12);
 
+    // 一次性接入与机房实施交付成本（专线网关、OS/驱动标准化、IB/CANN调优、实施人天差旅）
+    // 按典型合同/留存周期摊入年度营业成本 COGS（闲时按 1.5 年摊销，投资人代运营按 3 年，自购按 5 年）
+    const amortYears = cfg.supplyMode === "idle" ? 1.5 : cfg.supplyMode === "investor" ? 3.0 : 5.0;
+    const annualOnboardingWan = (cfg.onboardingCostWan != null ? cfg.onboardingCostWan : 20) / amortYears;
+
     // 运营方直接交付运维与跨网带宽成本（万元/年）
     // 中小B MaaS 公网流式出口与工单支持比大厂专线更高
     const bandwidthRatio =
@@ -419,6 +424,7 @@
         : 0.032;
     const opsFixedPerServer = cfg.monetizationMode === "gpu_hour" ? 1.1 : cfg.monetizationMode === "maas" ? 2.4 : 1.8;
     const operatorDirectOpsWan = poolGrossRevenueWan * bandwidthRatio + numServers * opsFixedPerServer;
+    const operatorTotalDeliveryWan = operatorDirectOpsWan + annualOnboardingWan;
 
     let recognizedRevenueWan = 0;
     let operatorCogsWan = 0;
@@ -438,10 +444,10 @@
       supplyPayoutWan = investorGrossShareWan;
       if (cfg.accountingMethod === "gross") {
         recognizedRevenueWan = poolGrossRevenueWan;
-        operatorCogsWan = supplyPayoutWan + operatorDirectOpsWan;
+        operatorCogsWan = supplyPayoutWan + operatorTotalDeliveryWan;
       } else {
         recognizedRevenueWan = opFeeShareWan;
-        operatorCogsWan = operatorDirectOpsWan;
+        operatorCogsWan = operatorTotalDeliveryWan;
       }
     } else if (cfg.supplyMode === "idle") {
       // 多机房闲时算力轻资产聚合：按实际计费卡时向原机房支付闲时采购费
@@ -453,17 +459,17 @@
 
       if (cfg.accountingMethod === "gross") {
         recognizedRevenueWan = poolGrossRevenueWan;
-        operatorCogsWan = supplyPayoutWan + operatorDirectOpsWan;
+        operatorCogsWan = supplyPayoutWan + operatorTotalDeliveryWan;
       } else {
         recognizedRevenueWan = Math.max(0, poolGrossRevenueWan - supplyPayoutWan);
-        operatorCogsWan = operatorDirectOpsWan;
+        operatorCogsWan = operatorTotalDeliveryWan;
       }
     } else {
       // 对照组：运营商自购重资产
       recognizedRevenueWan = poolGrossRevenueWan;
       supplyPayoutWan = annualDepreciationWan + idcOpexWan;
-      operatorCogsWan = annualDepreciationWan + idcOpexWan + operatorDirectOpsWan;
-      investorNetCashflowWan = poolGrossRevenueWan - idcOpexWan - operatorDirectOpsWan;
+      operatorCogsWan = annualDepreciationWan + idcOpexWan + operatorTotalDeliveryWan;
+      investorNetCashflowWan = poolGrossRevenueWan - idcOpexWan - operatorTotalDeliveryWan;
       paybackMonths = investorNetCashflowWan > 0 ? (actualInvestmentWan / investorNetCashflowWan) * 12 : Infinity;
     }
 
@@ -482,6 +488,7 @@
       idcOpexWan,
       annualDepreciationWan,
       operatorDirectOpsWan,
+      annualOnboardingWan,
       operatorCogsWan,
       grossProfitWan,
       grossMarginPct,
@@ -503,19 +510,25 @@
     const items = [];
     if (state.accountingMethod === "net" && state.supplyMode !== "self") {
       items.push({ label: "平台留存营收", val: res.recognizedRevenueWan, type: "total", color: "#38bdf8" });
-      items.push({ label: "运维与带宽成本", val: -res.operatorDirectOpsWan, type: "delta", color: "#f59e0b" });
+      items.push({ label: "运维与带宽", val: -res.operatorDirectOpsWan, type: "delta", color: "#f59e0b" });
+      if (res.annualOnboardingWan > 0.4) {
+        items.push({ label: "接入实施摊销", val: -res.annualOnboardingWan, type: "delta", color: "#a78bfa" });
+      }
       items.push({ label: "运营方毛利", val: res.grossProfitWan, type: "final", color: res.grossProfitWan >= 0 ? "#10b981" : "#f43f5e" });
     } else if (state.supplyMode === "self") {
       items.push({ label: "年度总营收", val: res.recognizedRevenueWan, type: "total", color: "#38bdf8" });
       items.push({ label: "硬件折旧", val: -res.annualDepreciationWan, type: "delta", color: "#f43f5e" });
       items.push({ label: "电力与机柜", val: -res.idcOpexWan, type: "delta", color: "#f59e0b" });
-      items.push({ label: "运维带宽", val: -res.operatorDirectOpsWan, type: "delta", color: "#a78bfa" });
+      items.push({ label: "运维与实施", val: -(res.operatorDirectOpsWan + res.annualOnboardingWan), type: "delta", color: "#a78bfa" });
       items.push({ label: "综合毛利", val: res.grossProfitWan, type: "final", color: res.grossProfitWan >= 0 ? "#10b981" : "#f43f5e" });
     } else {
       const payoutLabel = state.supplyMode === "investor" ? "资金方分成" : "闲时算力采购";
       items.push({ label: "年度总流水", val: res.recognizedRevenueWan, type: "total", color: "#38bdf8" });
       items.push({ label: payoutLabel, val: -res.supplyPayoutWan, type: "delta", color: "#f43f5e" });
       items.push({ label: "运维与带宽", val: -res.operatorDirectOpsWan, type: "delta", color: "#f59e0b" });
+      if (res.annualOnboardingWan > 0.4) {
+        items.push({ label: "接入实施摊销", val: -res.annualOnboardingWan, type: "delta", color: "#a78bfa" });
+      }
       items.push({ label: "运营方毛利", val: res.grossProfitWan, type: "final", color: res.grossProfitWan >= 0 ? "#10b981" : "#f43f5e" });
     }
 
@@ -675,6 +688,7 @@
     document.getElementById("operatorShareSlider").value = state.operatorShare;
     document.getElementById("idleBuySlider").value = state.idleBuyRatio;
     document.getElementById("elecSlider").value = state.electricityPrice;
+    document.getElementById("onboardingSlider").value = state.onboardingCostWan;
 
     document.getElementById("investmentVal").textContent = `${state.investmentWan.toLocaleString()} 万元`;
     document.getElementById("utilVal").textContent = `${state.utilization}%`;
@@ -686,6 +700,7 @@
     document.getElementById("operatorShareVal").textContent = `${state.operatorShare}%`;
     document.getElementById("idleBuyVal").textContent = `${state.idleBuyRatio}%`;
     document.getElementById("elecVal").textContent = `¥${Number(state.electricityPrice).toFixed(2)} / 度`;
+    document.getElementById("onboardingVal").textContent = `${state.onboardingCostWan} 万元`;
 
     syncControlsVisibility();
   }
@@ -864,7 +879,8 @@
       ["cardDiscountSlider", "cardPriceDiscount", Number],
       ["operatorShareSlider", "operatorShare", Number],
       ["idleBuySlider", "idleBuyRatio", Number],
-      ["elecSlider", "electricityPrice", Number]
+      ["elecSlider", "electricityPrice", Number],
+      ["onboardingSlider", "onboardingCostWan", Number]
     ];
 
     sliderMap.forEach(([id, prop, cast]) => {
@@ -981,23 +997,26 @@
       state.monetizationMode === "token" || state.monetizationMode === "maas"
         ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 1.0, 3.2) })
         : computeEconomics({ ...state, utilization: clamp(state.utilization - 8, 35, 95) });
-    const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03;
+    const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03 + baseRes.annualOnboardingWan * 0.8;
     const low02Gp = slowCardRes.grossProfitWan - badBwPenaltyWan;
     const low02Gm = slowCardRes.recognizedRevenueWan > 0 ? (low02Gp / slowCardRes.recognizedRevenueWan) * 100 : 0;
 
-    const goodBwSavedWan = baseRes.poolGrossRevenueWan * 0.02 + baseRes.idcOpexWan * (state.supplyMode === "self" ? 0.15 : 0);
+    const goodBwSavedWan =
+      baseRes.poolGrossRevenueWan * 0.02 +
+      baseRes.annualOnboardingWan * 0.7 +
+      baseRes.idcOpexWan * (state.supplyMode === "self" ? 0.15 : 0);
     const high02Gp = baseRes.grossProfitWan + goodBwSavedWan;
     const high02Gm = baseRes.recognizedRevenueWan > 0 ? (high02Gp / baseRes.recognizedRevenueWan) * 100 : 0;
 
     tests.push({
       stageId: "onboarding",
       step: "02",
-      name: "集群并网与基建质检（慢卡木桶剔除 · 权重缓存 · 出口带宽）",
+      name: "集群并网与基建质检（一次性接入实施 · 慢卡剔除 · 带宽缓存）",
       ctrlType: "internal",
       ctrlLabel: "内部强可控",
-      baseText: "标准基线",
-      lowText: "慢卡降速15% + 公网拉权重",
-      highText: "慢卡清零 + 带宽集采压至≤2%",
+      baseText: `实施 ${state.onboardingCostWan}万`,
+      lowText: "驻场实施翻倍 + 慢卡降速15%",
+      highText: "一键自动化并网 + 慢卡清零",
       lowVal: isProfit ? low02Gp : low02Gm,
       highVal: isProfit ? high02Gp : high02Gm
     });

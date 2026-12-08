@@ -1199,6 +1199,15 @@ const BENCHMARK_DATA = {
           action: "API 网关就近边缘接入终止 TLS，合并多机房带宽做运营商直连/BGP 阶梯集采，杜绝按高价散买公网流量。",
           lift: "+2 ~ +4 pct",
           effort: "中（网络重构）"
+        },
+        {
+          code: "2.5",
+          title: "自动化一键并网与“单机房最低起接门槛”（压降一次性实施成本）",
+          kpi: "单机房实施人天（≤2人天）& 实施费占年流水比（≤1.5%）",
+          leak: "机房专线打通、驱动/K8s重装、IB调优与国产算子适配常耗费 ¥5–35 万一次性实施费；若接入小散机房或合作不满 1 年退网，实施费直接砸穿首年毛利。",
+          action: "把闲时机房接入做成 30 分钟自动化 Agent 一键并网（砍掉驻场人工），对散户设最低起接卡数红线（如 ≥32卡）；对 1–2 千万新建机房在合同中单列一次性初始化实施费或由项目开办池承担。",
+          lift: "+2 ~ +6 pct（首年显著）",
+          effort: "中（交付标准化）"
         }
       ]
     },
@@ -1521,6 +1530,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.60,
+          onboardingCostWan: 8,
           accountingMethod: "gross"
         }
       },
@@ -1543,6 +1553,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
+          onboardingCostWan: 10,
           accountingMethod: "gross"
         }
       },
@@ -1565,6 +1576,7 @@ const BENCHMARK_DATA = {
           operatorShare: 32,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
+          onboardingCostWan: 10,
           accountingMethod: "gross"
         }
       },
@@ -1587,6 +1599,7 @@ const BENCHMARK_DATA = {
           operatorShare: 25,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
+          onboardingCostWan: 22,
           accountingMethod: "gross"
         }
       },
@@ -1609,6 +1622,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
+          onboardingCostWan: 25,
           accountingMethod: "gross"
         }
       },
@@ -1631,6 +1645,7 @@ const BENCHMARK_DATA = {
           operatorShare: 32,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
+          onboardingCostWan: 25,
           accountingMethod: "gross"
         }
       },
@@ -1653,6 +1668,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.55,
+          onboardingCostWan: 25,
           accountingMethod: "gross"
         }
       },
@@ -1675,6 +1691,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.50,
+          onboardingCostWan: 28,
           accountingMethod: "gross"
         }
       },
@@ -1697,6 +1714,7 @@ const BENCHMARK_DATA = {
           operatorShare: 30,
           idleBuyRatio: 48,
           electricityPrice: 0.50,
+          onboardingCostWan: 28,
           accountingMethod: "gross"
         }
       }
