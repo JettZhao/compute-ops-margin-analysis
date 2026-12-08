@@ -997,26 +997,38 @@
   }
 
   // -------------------------
-  // 9. 算力运营负责人 · 五大精细化运营战场渲染
+  // 9. 算力运营负责人 · 全链路 6 大环节精细化作战台渲染
   // -------------------------
-  let activeOpsDomain = "supply";
+  let activeOpsDomain = "sourcing";
 
   function renderOpsPlaybook() {
     const tabsEl = document.getElementById("opsDomainTabs");
     const bannerEl = document.getElementById("opsDomainBanner");
     const gridEl = document.getElementById("opsLeversGrid");
+    const totalCount = BENCHMARK_DATA.opsDomains.reduce((acc, d) => acc + d.levers.length, 0);
+    const totalBadge = document.getElementById("opsTotalBadge");
+    if (totalBadge) {
+      totalBadge.textContent = `全链路 ${BENCHMARK_DATA.opsDomains.length} 环节 · ${totalCount} 项微观抓手`;
+    }
 
     const tabItems = [
-      ...BENCHMARK_DATA.opsDomains.map((d) => ({ id: d.id, label: d.name, count: d.levers.length })),
-      { id: "all", label: "全部 20 项总览", count: 20 }
+      ...BENCHMARK_DATA.opsDomains.map((d) => ({
+        id: d.id,
+        step: d.step,
+        label: d.name,
+        count: d.levers.length
+      })),
+      { id: "all", step: "ALL", label: "全链路总览", count: totalCount }
     ];
 
     tabsEl.innerHTML = tabItems
       .map(
-        (t) =>
-          `<button type="button" class="ops-tab-btn ${t.id === activeOpsDomain ? "active" : ""}" data-domain="${t.id}">${
-            t.label
-          } <span style="opacity:0.7;font-size:11px;">(${t.count})</span></button>`
+        (t, idx) =>
+          `<button type="button" class="ops-tab-btn ${t.id === activeOpsDomain ? "active" : ""}" data-domain="${t.id}">
+            <span class="ops-step-num">${t.step}</span>
+            <span>${t.label}</span>
+            <span class="ops-step-cnt">${t.count}项</span>
+          </button>${idx < BENCHMARK_DATA.opsDomains.length - 1 ? `<span class="ops-chain-arrow" aria-hidden="true">→</span>` : ""}`
       )
       .join("");
 
@@ -1030,30 +1042,30 @@
     if (activeOpsDomain === "all") {
       bannerEl.innerHTML = `
         <div class="ops-banner-left">
-          <strong>全景 20 项精细化提毛利抓手</strong>
-          <span style="color:var(--text-muted);">覆盖供给采购、调度编排、推理加速、商业定价与 SRE 漏损治理全链路</span>
+          <strong>全链路 ${totalCount} 项精细化提毛利抓手总览</strong>
+          <span style="color:var(--text-muted);">按真实业务流转顺序展开（6 → 4 → 5 → 7 → 4 → 3 项，推理加速与供给建池颗粒度最深）</span>
         </div>
         <div class="ops-banner-meta">
-          <span class="pill pill-accent">建议按“推理加速 → 潮汐混部 → 供给结构 → 漏损审计”排优先级</span>
+          <span class="pill pill-accent">高优切入序：推理加速 → 潮汐混部 → 供给结构 → 漏损审计</span>
         </div>
       `;
     } else {
       const dom = BENCHMARK_DATA.opsDomains.find((d) => d.id === activeOpsDomain);
       bannerEl.innerHTML = `
         <div class="ops-banner-left">
-          <strong>${dom.name}</strong>
+          <strong>环节 ${dom.step} · ${dom.name}（${dom.levers.length} 项拆解）</strong>
           <span style="color:var(--text-muted);">${dom.desc}</span>
         </div>
         <div class="ops-banner-meta">
           <span class="pill pill-muted">责任团队：${dom.owner}</span>
-          <span class="pill pill-accent">综合毛利潜力 ${dom.totalLift}</span>
+          <span class="pill pill-accent">环节毛利潜力 ${dom.totalLift}</span>
         </div>
       `;
     }
 
     const leversToShow =
       activeOpsDomain === "all"
-        ? BENCHMARK_DATA.opsDomains.flatMap((d) => d.levers.map((l) => ({ ...l, domainName: d.name })))
+        ? BENCHMARK_DATA.opsDomains.flatMap((d) => d.levers.map((l) => ({ ...l, domainName: `${d.step} ${d.name}` })))
         : BENCHMARK_DATA.opsDomains.find((d) => d.id === activeOpsDomain).levers;
 
     gridEl.innerHTML = leversToShow
