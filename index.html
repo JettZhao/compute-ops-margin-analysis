@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-hero-mece" />
+  <link rel="stylesheet" href="styles.css?v=20261208-tornado" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -703,28 +703,28 @@
           <span class="section-num">06</span>
           <h2>动态敏感性排序与算力运营负责人精细化提毛利作战台</h2>
         </div>
-        <p class="section-desc">龙卷风图直接联动上方模拟器公式实时测算“先抓什么最值钱”，下方展开五大运营战场 × 20 项可落地的微观提毛利动作。</p>
+        <p class="section-desc">龙卷风图与下方「全链路 6 大环节 × 29 项微观抓手」严格一一对齐，支持按「年毛利额（万元）」与「毛利率（pct）」双视角看清内部团队可控抓手的真实杠杆。</p>
       </div>
 
-      <!-- Part A: 动态公式驱动龙卷风图 -->
+      <!-- Part A: 动态公式驱动龙卷风图（与全链路 01–06 严格一一对齐） -->
       <div class="panel tornado-section-panel">
         <div class="panel-head-inline">
-          <h3>毛利率敏感性龙卷风图（联动上方模拟器实时计算 · Δ 百分点 pct）</h3>
-          <span class="cluster-badge" id="tornadoBaseBadge">当前基准毛利率：--%</span>
+          <div>
+            <h3 style="margin-bottom:4px;">全链路 6 环节敏感性龙卷风图（点击任意条直达对应环节抓手）</h3>
+            <span class="cluster-badge" id="tornadoBaseBadge">当前基准：--</span>
+          </div>
+          <div class="seg-control tornado-metric-toggle" id="tornadoMetricToggle">
+            <button type="button" data-metric="profit" class="active">看年毛利额（Δ 万元 · 推荐）</button>
+            <button type="button" data-metric="margin">看毛利率（Δ 百分点 pct）</button>
+          </div>
         </div>
 
-        <div class="method-explainer">
-          <div>
-            <strong>为什么用龙卷风图？</strong>将所有变量按<strong>“毛利波动总跨度”从高到低排序</strong>（上宽下窄呈龙卷风形），让运营负责人一眼识别排名前 2–3 位的“生死抓手”，避免在只能抠出 1pct 的边角上浪费研发和团队精力。
-          </div>
-          <div class="method-formula">
-            <strong>计算公式（控制变量法）：</strong>
-            <code>Δ pct = 单变量调至悲观/乐观值后的毛利率 − 当前基准毛利率</code>（其余参数锁定为上方模拟器当前设置；切换上方场景预设可实时看各模式下的抓手排序变化）
-          </div>
+        <div class="method-explainer" id="tornadoExplainer">
+          <!-- JS 根据当前模式与指标动态给出解读 -->
         </div>
 
         <div id="tornadoChart" class="tornado-box">
-          <!-- JS 根据 computeEconomics 实时动态渲染 -->
+          <!-- JS 按全链路 01-06 严格对齐、实时计算并排序 -->
         </div>
       </div>
 
@@ -758,7 +758,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208-hero-mece"></script>
-  <script src="app.js?v=20261208-hero-mece"></script>
+  <script src="data.js?v=20261208-tornado"></script>
+  <script src="app.js?v=20261208-tornado"></script>
 </body>
 </html>

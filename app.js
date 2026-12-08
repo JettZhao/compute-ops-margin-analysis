@@ -7,6 +7,7 @@
     activeNode: "supply_idle",
     activeCellKey: "investor__token",
     regime: "normal", // "normal" | "stress"
+    tornadoMetric: "profit", // "profit" (万元/年) | "margin" (百分点 pct)
     ...BENCHMARK_DATA.meceMatrix.cells["investor__token"].config
   };
 
@@ -850,181 +851,290 @@
   }
 
   // -------------------------
-  // 8. 动态敏感性龙卷风图（直接由当前模拟器公式控制变量法实时算得）
+  // 8. 动态敏感性龙卷风图（严格与全链路 01–06 环节一一对齐，支持“年毛利额万元”与“毛利率pct”双视角）
   // -------------------------
   function renderDynamicTornado(baseRes) {
     const box = document.getElementById("tornadoChart");
     const badge = document.getElementById("tornadoBaseBadge");
+    const explainer = document.getElementById("tornadoExplainer");
     const baseGm = baseRes.grossMarginPct;
+    const baseGp = baseRes.grossProfitWan;
+    const isProfit = state.tornadoMetric === "profit";
+
     const modeLabel =
       state.supplyMode === "self"
         ? "自购重资产"
         : state.accountingMethod === "gross"
         ? "总额法"
         : "净额法";
-    badge.textContent = `当前基准毛利率：${baseGm.toFixed(1)}%（${modeLabel}）`;
+
+    badge.textContent = isProfit
+      ? `当前基准年毛利额：${baseGp.toFixed(0)} 万元/年（毛利率 ${baseGm.toFixed(1)}% · ${modeLabel}）`
+      : `当前基准毛利率：${baseGm.toFixed(1)}%（年毛利额 ${baseGp.toFixed(0)} 万 · ${modeLabel}）`;
+
+    const investorNote =
+      state.supplyMode === "investor" && state.accountingMethod === "gross" && !isProfit
+        ? `<div style="color:var(--amber);"><strong>关键洞见（为何代运营总额法下内部技术条看着短？）：</strong>按固定 30/70 比例分润时，推理加速与利用率翻倍会把<strong>平台绝对毛利额翻倍（+70万~+150万/年）并把投资人回本砍半</strong>，但因为 70% 增量按比例分给资金方，<strong>毛利率百分比</strong>反而变化很小！建议切回<strong>「看年毛利额（Δ 万元）」</strong>才能真实衡量内部技术/运营团队的产出权重。</div>`
+        : "";
+
+    explainer.innerHTML = `
+      <div>
+        <strong>全链路 1 对 1 对齐（01–06 环节）：</strong>每条龙卷风均对应下方作战台的一个完整环节，并标注<span class="ctrl-badge ctrl-internal" style="margin:0 4px;">内部强可控</span>（靠研发/调度/运维团队自主落地）与<span class="ctrl-badge ctrl-external" style="margin:0 4px;">内外博弈</span>（受市场行情或商务条款制约）。点击任意条可直接定位到下方对应环节的微观抓手。
+      </div>
+      <div class="method-formula">
+        <strong>计算公式（控制变量法）：</strong>
+        <code>${isProfit ? "Δ 万元 = 单变量变动后的年毛利额 − 当前基准年毛利额" : "Δ pct = 单变量变动后的毛利率 − 当前基准毛利率"}</code>（按总影响跨度降序排列）
+      </div>
+      ${investorNote}
+    `;
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
-    // 根据当前供给模式与变现方向，动态构造单变量测试集（每项含悲观/乐观参数与精准计算）
     const tests = [];
 
-    if (state.monetizationMode === "token") {
-      const lowAcc = clamp(+(state.accelMultiplier * 0.65).toFixed(1), 1.0, 3.2);
-      const highAcc = clamp(+(state.accelMultiplier * 1.35).toFixed(1), 1.0, 3.2);
-      tests.push({
-        name: "自研推理加速吞吐倍率",
-        category: "推理引擎",
-        baseText: `${Number(state.accelMultiplier).toFixed(1)}x`,
-        lowText: `${lowAcc.toFixed(1)}x`,
-        highText: `${highAcc.toFixed(1)}x`,
-        lowGm: computeEconomics({ ...state, accelMultiplier: lowAcc }).grossMarginPct,
-        highGm: computeEconomics({ ...state, accelMultiplier: highAcc }).grossMarginPct
-      });
+    // Helper: pick metric value from a computeEconomics result
+    const pickVal = (r) => (isProfit ? r.grossProfitWan : r.grossMarginPct);
 
-      const lowTok = clamp(+(state.tokenPricePerM * 0.7).toFixed(1), 2.0, 10.0);
-      const highTok = clamp(+(state.tokenPricePerM * 1.25).toFixed(1), 2.0, 10.0);
+    // -----------------------------------------
+    // 环节 01：算力建池与供给商务（拿卡成本 / 分成与电价）
+    // -----------------------------------------
+    if (state.supplyMode === "idle") {
+      const highBuy = clamp(state.idleBuyRatio + 15, 30, 78);
+      const lowBuy = clamp(state.idleBuyRatio - 12, 30, 78);
+      const lowR = computeEconomics({ ...state, idleBuyRatio: highBuy });
+      const highR = computeEconomics({ ...state, idleBuyRatio: lowBuy });
       tests.push({
-        name: "Token 加权批发成交均价",
-        category: "商业定价",
+        stageId: "sourcing",
+        step: "01",
+        name: "算力建池与供给采购（闲时峰谷拿卡折扣）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
+        baseText: `${state.idleBuyRatio}% 市场价`,
+        lowText: `拿卡涨至 ${highBuy}%`,
+        highText: `峰谷竞价压至 ${lowBuy}%`,
+        lowVal: pickVal(lowR),
+        highVal: pickVal(highR)
+      });
+    } else if (state.supplyMode === "investor") {
+      const lowShare = clamp(state.operatorShare - 8, 15, 45);
+      const highShare = clamp(state.operatorShare + 8, 15, 45);
+      const lowR = computeEconomics({ ...state, operatorShare: lowShare });
+      const highR = computeEconomics({ ...state, operatorShare: highShare });
+      tests.push({
+        stageId: "sourcing",
+        step: "01",
+        name: "算力建池与供给商务（投资人分润条款 & 非保底底线）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
+        baseText: `纯分润 ${state.operatorShare}%`,
+        lowText: `分成压至 ${lowShare}%`,
+        highText: `台阶分润提至 ${highShare}%`,
+        lowVal: pickVal(lowR),
+        highVal: pickVal(highR)
+      });
+    } else {
+      const lowR = computeEconomics({ ...state, electricityPrice: 0.90 });
+      const highR = computeEconomics({ ...state, electricityPrice: 0.38 });
+      tests.push({
+        stageId: "sourcing",
+        step: "01",
+        name: "算力建池与绿电选址（硬件采购与西部绿电电价）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
+        baseText: `电价 ¥${Number(state.electricityPrice).toFixed(2)}/度`,
+        lowText: "东部商电 ¥0.90",
+        highText: "西部绿电 ¥0.38",
+        lowVal: pickVal(lowR),
+        highVal: pickVal(highR)
+      });
+    }
+
+    // -----------------------------------------
+    // 环节 02：集群并网与基建质检（慢卡木桶效应 + 出口带宽集采 + 权重本地缓存）
+    // 慢卡木桶可拉低有效吞吐 15%，权重本地缓存+带宽集采可省 40% 带宽费
+    // -----------------------------------------
+    const slowCardRes =
+      state.monetizationMode === "token"
+        ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 1.0, 3.2) })
+        : computeEconomics({ ...state, utilization: clamp(state.utilization - 8, 35, 95) });
+    const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03;
+    const low02Gp = slowCardRes.grossProfitWan - badBwPenaltyWan;
+    const low02Gm = slowCardRes.recognizedRevenueWan > 0 ? (low02Gp / slowCardRes.recognizedRevenueWan) * 100 : 0;
+
+    const goodBwSavedWan = baseRes.poolGrossRevenueWan * 0.02 + baseRes.idcOpexWan * (state.supplyMode === "self" ? 0.15 : 0);
+    const high02Gp = baseRes.grossProfitWan + goodBwSavedWan;
+    const high02Gm = baseRes.recognizedRevenueWan > 0 ? (high02Gp / baseRes.recognizedRevenueWan) * 100 : 0;
+
+    tests.push({
+      stageId: "onboarding",
+      step: "02",
+      name: "集群并网与基建质检（慢卡木桶剔除 · 权重缓存 · 出口带宽）",
+      ctrlType: "internal",
+      ctrlLabel: "内部强可控",
+      baseText: "标准基线",
+      lowText: "慢卡降速15% + 公网拉权重",
+      highText: "慢卡清零 + 带宽集采压至≤2%",
+      lowVal: isProfit ? low02Gp : low02Gm,
+      highVal: isProfit ? high02Gp : high02Gm
+    });
+
+    // -----------------------------------------
+    // 环节 03：弹性调度与利用率压榨（昼夜三波段混部 + 秒级冷启动预热）
+    // -----------------------------------------
+    const lowUtil = clamp(state.utilization - 22, 35, 95);
+    const highUtil = clamp(state.utilization + 14, 35, 95);
+    const low03R = computeEconomics({ ...state, utilization: lowUtil });
+    const high03R = computeEconomics({ ...state, utilization: highUtil });
+    tests.push({
+      stageId: "scheduling",
+      step: "03",
+      name: "弹性调度与利用率压榨（昼夜 24h 混部 · 秒级冷启动预热）",
+      ctrlType: "internal",
+      ctrlLabel: "内部强可控",
+      baseText: `利用率 ${state.utilization}%`,
+      lowText: `夜间空转跌至 ${lowUtil}%`,
+      highText: `三波段混部提至 ${highUtil}%`,
+      lowVal: pickVal(low03R),
+      highVal: pickVal(high03R)
+    });
+
+    // -----------------------------------------
+    // 环节 04：推理加速与 Token 工厂（PD分离 · 全局KV Cache · FP8量化 · 投机解码）
+    // -----------------------------------------
+    if (state.monetizationMode === "token") {
+      const lowAcc = clamp(+(state.accelMultiplier * 0.62).toFixed(1), 1.0, 3.2);
+      const highAcc = clamp(+(state.accelMultiplier * 1.35).toFixed(1), 1.0, 3.2);
+      const low04R = computeEconomics({ ...state, accelMultiplier: lowAcc });
+      const high04R = computeEconomics({ ...state, accelMultiplier: highAcc });
+      tests.push({
+        stageId: "inference",
+        step: "04",
+        name: "推理加速与 Token 工厂（PD分离 · KV缓存 · FP8量化 · 投机解码）",
+        ctrlType: "internal",
+        ctrlLabel: "内部强可控",
+        baseText: `加速 ${Number(state.accelMultiplier).toFixed(1)}x`,
+        lowText: `开源默认仅 ${lowAcc.toFixed(1)}x`,
+        highText: `全栈加速达 ${highAcc.toFixed(1)}x`,
+        lowVal: pickVal(low04R),
+        highVal: pickVal(high04R)
+      });
+    } else {
+      // 在纯卡时模式下，展示“升级叠加推理加速转为 Token 工厂”的跨代跃升潜力
+      const upgradeTokenR = computeEconomics({ ...state, monetizationMode: "token", accelMultiplier: 2.2 });
+      tests.push({
+        stageId: "inference",
+        step: "04",
+        name: "推理加速与 Token 工厂（从卖卡时升级为 2.2x 加速卖 Token）",
+        ctrlType: "internal",
+        ctrlLabel: "内部强可控",
+        baseText: "纯卡时未启用",
+        lowText: "维持纯卡时(无加速)",
+        highText: "升级 2.2x 加速批发Token",
+        lowVal: pickVal(baseRes),
+        highVal: pickVal(upgradeTokenR)
+      });
+    }
+
+    // -----------------------------------------
+    // 环节 05：商业定价与客户经营（波峰溢价 · I/O比风控 · 哑铃客户结构）
+    // -----------------------------------------
+    if (state.monetizationMode === "token") {
+      const lowTok = clamp(+(state.tokenPricePerM * 0.72).toFixed(1), 2.0, 10.0);
+      const highTok = clamp(+(state.tokenPricePerM * 1.25).toFixed(1), 2.0, 10.0);
+      const low05R = computeEconomics({ ...state, tokenPricePerM: lowTok });
+      const high05R = computeEconomics({ ...state, tokenPricePerM: highTok });
+      tests.push({
+        stageId: "commercial",
+        step: "05",
+        name: "商业定价与客户经营（波峰 Burst 溢价 · I/O 比与哑铃大客结构）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
         baseText: `¥${Number(state.tokenPricePerM).toFixed(1)}/百万`,
-        lowText: `¥${lowTok.toFixed(1)} (-30%)`,
-        highText: `¥${highTok.toFixed(1)} (+25%)`,
-        lowGm: computeEconomics({ ...state, tokenPricePerM: lowTok }).grossMarginPct,
-        highGm: computeEconomics({ ...state, tokenPricePerM: highTok }).grossMarginPct
+        lowText: `价格战/CoT亏损跌至 ¥${lowTok.toFixed(1)}`,
+        highText: `波峰溢价+中小B提至 ¥${highTok.toFixed(1)}`,
+        lowVal: pickVal(low05R),
+        highVal: pickVal(high05R)
       });
     } else {
       const lowDisc = clamp(state.cardPriceDiscount - 18, 60, 125);
       const highDisc = clamp(state.cardPriceDiscount + 15, 60, 125);
+      const low05R = computeEconomics({ ...state, cardPriceDiscount: lowDisc });
+      const high05R = computeEconomics({ ...state, cardPriceDiscount: highDisc });
       tests.push({
-        name: "企业弹性 GPU 卡时售价系数",
-        category: "商业定价",
-        baseText: `${state.cardPriceDiscount}%`,
-        lowText: `${lowDisc}%`,
-        highText: `${highDisc}%`,
-        lowGm: computeEconomics({ ...state, cardPriceDiscount: lowDisc }).grossMarginPct,
-        highGm: computeEconomics({ ...state, cardPriceDiscount: highDisc }).grossMarginPct
+        stageId: "commercial",
+        step: "05",
+        name: "商业定价与客户经营（弹性卡时溢价 · 哑铃客户组合）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
+        baseText: `${state.cardPriceDiscount}% 基准价`,
+        lowText: `内卷打折至 ${lowDisc}%`,
+        highText: `高优弹性溢价至 ${highDisc}%`,
+        lowVal: pickVal(low05R),
+        highVal: pickVal(high05R)
       });
     }
 
-    const lowUtil = clamp(state.utilization - 22, 35, 95);
-    const highUtil = clamp(state.utilization + 14, 35, 95);
+    // -----------------------------------------
+    // 环节 06：SRE 人效、计费审计与漏水堵漏（AIOps 单人管卡 1500+ · 堵住 4% 计费漏损）
+    // -----------------------------------------
+    const leakLossWan = baseRes.poolGrossRevenueWan * 0.045 + baseRes.operatorDirectOpsWan * 0.45;
+    const opsSaveWan = baseRes.poolGrossRevenueWan * 0.025 + baseRes.operatorDirectOpsWan * 0.35;
+    const low06Gp = baseRes.grossProfitWan - leakLossWan;
+    const high06Gp = baseRes.grossProfitWan + opsSaveWan;
+    const low06Gm = baseRes.recognizedRevenueWan > 0 ? (low06Gp / baseRes.recognizedRevenueWan) * 100 : 0;
+    const high06Gm = baseRes.recognizedRevenueWan > 0 ? (high06Gp / baseRes.recognizedRevenueWan) * 100 : 0;
+
     tests.push({
-      name: "集群综合利用率（昼夜混部与削峰）",
-      category: "调度运营",
-      baseText: `${state.utilization}%`,
-      lowText: `${lowUtil}%`,
-      highText: `${highUtil}%`,
-      lowGm: computeEconomics({ ...state, utilization: lowUtil }).grossMarginPct,
-      highGm: computeEconomics({ ...state, utilization: highUtil }).grossMarginPct
+      stageId: "closure",
+      step: "06",
+      name: "SRE 人效与计费漏损闭环（AIOps 管卡 · 堵住流式/僵尸计费漏水）",
+      ctrlType: "internal",
+      ctrlLabel: "内部强可控",
+      baseText: `运维 ${baseRes.operatorDirectOpsWan.toFixed(0)}万/年`,
+      lowText: "驻场低效 + 4.5% 计费漏水",
+      highText: "AIOps自愈 + 堵漏增收",
+      lowVal: isProfit ? low06Gp : low06Gm,
+      highVal: isProfit ? high06Gp : high06Gm
     });
 
-    if (state.supplyMode === "idle") {
-      const highBuy = clamp(state.idleBuyRatio + 16, 30, 78); // 采购价越高毛利越低
-      const lowBuy = clamp(state.idleBuyRatio - 12, 30, 78);
-      tests.push({
-        name: "闲时算力采购折扣率（拿卡成本）",
-        category: "供给采购",
-        baseText: `${state.idleBuyRatio}%`,
-        lowText: `涨至 ${highBuy}%`,
-        highText: `压至 ${lowBuy}%`,
-        lowGm: computeEconomics({ ...state, idleBuyRatio: highBuy }).grossMarginPct,
-        highGm: computeEconomics({ ...state, idleBuyRatio: lowBuy }).grossMarginPct
-      });
-    } else if (state.supplyMode === "investor") {
-      const lowShare = clamp(state.operatorShare - 8, 15, 45);
-      const highShare = clamp(state.operatorShare + 10, 15, 45);
-      tests.push({
-        name: "代运营收益分成比例（合同条款）",
-        category: "商务条款",
-        baseText: `${state.operatorShare}%`,
-        lowText: `降至 ${lowShare}%`,
-        highText: `提至 ${highShare}%`,
-        lowGm: computeEconomics({ ...state, operatorShare: lowShare }).grossMarginPct,
-        highGm: computeEconomics({ ...state, operatorShare: highShare }).grossMarginPct
-      });
+    const baseVal = isProfit ? baseGp : baseGm;
+    const unit = isProfit ? "万" : "pct";
+    const valFmt = (v) => (isProfit ? `${v.toFixed(0)}万` : `${v.toFixed(1)}%`);
+    const deltaFmt = (d) => `${d >= 0 ? "+" : ""}${isProfit ? d.toFixed(0) : d.toFixed(1)}${unit}`;
 
-      // 额外测算：若对投资人承诺刚性保底（按36月回本保底支付）在低谷时的风险冲击
-      const lowUtilRes = computeEconomics({ ...state, utilization: lowUtil });
-      const guaranteedPayout = lowUtilRes.actualInvestmentWan / 3 + lowUtilRes.idcOpexWan;
-      const shockProfit = lowUtilRes.poolGrossRevenueWan - guaranteedPayout - lowUtilRes.operatorDirectOpsWan;
-      const shockGm =
-        lowUtilRes.recognizedRevenueWan > 0
-          ? (shockProfit / lowUtilRes.recognizedRevenueWan) * 100
-          : -40;
-      tests.push({
-        name: "投资人保底条款风险（纯分润 vs 刚性保底）",
-        category: "致命风控",
-        baseText: "纯收益分润",
-        lowText: `签保底+利用率跌至${lowUtil}%`,
-        highText: "坚持纯分润无保底",
-        lowGm: clamp(shockGm, -60, baseGm),
-        highGm: baseGm
-      });
-    }
-
-    // 运维带宽与计费漏损（模拟将运维/带宽优化 -40% vs 失控 +60%）
-    const opsSavedGm =
-      baseRes.recognizedRevenueWan > 0
-        ? ((baseRes.grossProfitWan + baseRes.operatorDirectOpsWan * 0.4) / baseRes.recognizedRevenueWan) * 100
-        : baseGm;
-    const opsLeakGm =
-      baseRes.recognizedRevenueWan > 0
-        ? ((baseRes.grossProfitWan - baseRes.operatorDirectOpsWan * 0.65) / baseRes.recognizedRevenueWan) * 100
-        : baseGm;
-    tests.push({
-      name: "公网带宽、AIOps 人效与计费漏损控制",
-      category: "SRE与审计",
-      baseText: `${baseRes.operatorDirectOpsWan.toFixed(0)}万/年`,
-      lowText: "失控 +65%",
-      highText: "精益压缩 -40%",
-      lowGm: opsLeakGm,
-      highGm: opsSavedGm
-    });
-
-    if (state.supplyMode === "self") {
-      tests.push({
-        name: "机房综合电价（西部绿电 vs 东部商电）",
-        category: "基建能耗",
-        baseText: `¥${Number(state.electricityPrice).toFixed(2)}/度`,
-        lowText: "¥0.92/度",
-        highText: "¥0.38/度",
-        lowGm: computeEconomics({ ...state, electricityPrice: 0.92 }).grossMarginPct,
-        highGm: computeEconomics({ ...state, electricityPrice: 0.38 }).grossMarginPct
-      });
-    }
-
-    // 计算 Δ pct 并按总影响跨度降序排列（形成严格龙卷风形状）
     const rows = tests
       .map((t) => {
-        const dLow = +(t.lowGm - baseGm).toFixed(1);
-        const dHigh = +(t.highGm - baseGm).toFixed(1);
+        const dLow = +(t.lowVal - baseVal).toFixed(1);
+        const dHigh = +(t.highVal - baseVal).toFixed(1);
         const neg = Math.min(0, dLow, dHigh);
         const pos = Math.max(0, dLow, dHigh);
         return { ...t, dLow, dHigh, neg, pos, span: Math.abs(neg) + Math.abs(pos) };
       })
       .sort((a, b) => b.span - a.span);
 
-    const maxAbs = Math.max(12, ...rows.map((r) => Math.max(Math.abs(r.neg), Math.abs(r.pos))));
+    const maxAbs = Math.max(isProfit ? 20 : 8, ...rows.map((r) => Math.max(Math.abs(r.neg), Math.abs(r.pos))));
 
     box.innerHTML = rows
       .map((r) => {
         const negW = r.neg < 0 ? Math.min(100, (Math.abs(r.neg) / maxAbs) * 100) : 0;
         const posW = r.pos > 0 ? Math.min(100, (Math.abs(r.pos) / maxAbs) * 100) : 0;
+        const ctrlClass = r.ctrlType === "internal" ? "ctrl-internal" : "ctrl-external";
         return `
-          <div class="tornado-item">
+          <div class="tornado-item" data-jump-stage="${r.stageId}" title="点击查看环节 ${r.step} 的精细化运营抓手">
             <div class="tornado-head">
-              <span class="tornado-title">${r.name}</span>
+              <span class="tornado-title">
+                <span class="tornado-stage-pill">环节 ${r.step}</span>${r.name}
+              </span>
               <div class="tornado-meta-right">
-                <span>当前值：<strong>${r.baseText}</strong></span>
-                <span class="tornado-cat">${r.category}</span>
+                <span>当前：<strong>${r.baseText}</strong></span>
+                <span class="ctrl-badge ${ctrlClass}">${r.ctrlLabel}</span>
+                <span class="tornado-jump-hint">看抓手 ↘</span>
               </div>
             </div>
             <div class="tornado-bar-wrap">
               <div class="tornado-left">
                 ${
                   negW > 0
-                    ? `<div class="tornado-neg" style="width:${negW}%">${r.neg.toFixed(1)}pct</div>`
+                    ? `<div class="tornado-neg" style="width:${negW}%">${deltaFmt(r.neg)}</div>`
                     : `<span class="tornado-zero">0</span>`
                 }
               </div>
@@ -1032,20 +1142,39 @@
               <div class="tornado-right">
                 ${
                   posW > 0
-                    ? `<div class="tornado-pos" style="width:${posW}%">+${r.pos.toFixed(1)}pct</div>`
+                    ? `<div class="tornado-pos" style="width:${posW}%">${deltaFmt(r.pos)}</div>`
                     : `<span class="tornado-zero">0</span>`
                 }
               </div>
             </div>
             <div class="tornado-calc-line">
-              <span>悲观：${r.lowText} → 毛利率 <span class="neg-txt">${r.lowGm.toFixed(1)}%</span>（${r.dLow >= 0 ? "+" : ""}${r.dLow.toFixed(1)}pct）</span>
-              <span>乐观：${r.highText} → 毛利率 <span class="pos-txt">${r.highGm.toFixed(1)}%</span>（${r.dHigh >= 0 ? "+" : ""}${r.dHigh.toFixed(1)}pct）</span>
+              <span>悲观：${r.lowText} → <span class="neg-txt">${valFmt(r.lowVal)}</span>（${deltaFmt(r.dLow)}）</span>
+              <span>乐观：${r.highText} → <span class="pos-txt">${valFmt(r.highVal)}</span>（${deltaFmt(r.dHigh)}）</span>
             </div>
           </div>
         `;
       })
       .join("");
+
+    // 点击龙卷风任意一行，直接切换到下方全链路对应环节
+    box.querySelectorAll(".tornado-item[data-jump-stage]").forEach((el) => {
+      el.addEventListener("click", () => {
+        activeOpsDomain = el.dataset.jumpStage;
+        renderOpsPlaybook();
+        document.querySelector(".ops-playbook-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
   }
+
+  document.querySelectorAll("#tornadoMetricToggle button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.tornadoMetric = btn.dataset.metric;
+      document.querySelectorAll("#tornadoMetricToggle button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderDynamicTornado(computeEconomics(state));
+    });
+  });
 
   // -------------------------
   // 9. 算力运营负责人 · 全链路 6 大环节精细化作战台渲染

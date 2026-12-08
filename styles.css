@@ -1710,6 +1710,64 @@ input[type="range"] {
   margin-bottom: 20px;
 }
 
+.tornado-metric-toggle {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.tornado-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.tornado-item:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border);
+}
+
+.tornado-stage-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--cyan-bg);
+  color: var(--cyan);
+  margin-right: 6px;
+}
+
+.ctrl-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ctrl-internal {
+  background: var(--accent-bg);
+  color: var(--emerald);
+  border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+}
+
+.ctrl-external {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--amber);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.tornado-jump-hint {
+  font-size: 11px;
+  color: var(--cyan);
+  font-weight: 600;
+}
+
 .method-explainer {
   background: var(--bg-subtle);
   border-left: 3px solid var(--cyan);
@@ -1740,13 +1798,7 @@ input[type="range"] {
 .tornado-box {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.tornado-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  gap: 8px;
 }
 
 .tornado-head {
