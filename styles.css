@@ -2135,7 +2135,7 @@ input[type="range"] {
 .glossary-tooltip {
   position: fixed;
   z-index: 9999;
-  max-width: 320px;
+  max-width: 330px;
   padding: 11px 13px;
   border-radius: 10px;
   background: var(--bg-card);
@@ -2146,6 +2146,49 @@ input[type="range"] {
   font-size: 12.5px;
   line-height: 1.5;
   transition: opacity 0.12s ease;
+}
+
+.glossary-tooltip.gt-wide {
+  max-width: 420px;
+}
+
+.gt-sec {
+  margin-bottom: 6px;
+}
+
+.gt-sec code {
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--emerald);
+}
+
+.gt-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 11.2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.gt-mini-table th,
+.gt-mini-table td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.gt-mini-table th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.gt-mini-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .glossary-tooltip.hidden {

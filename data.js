@@ -1,6 +1,59 @@
 // 匿名化行业基准数据与测算参数配置（2025-2026中国AI算力市场参考口径）
 
 const GLOSSARY_TERMS = {
+  "4–5 折拿闲时卡": {
+    full: "Off-Peak / Idle GPU Sourcing at 40%–50% Market Rate",
+    cat: "供给采购核心机制",
+    wide: true,
+    def: `
+      <div class="gt-sec"><strong>1. 付费模式：用了才付费（非固定包月租赁）</strong><br>主流采用<strong>按实际调度占用时长（分钟/小时）结算或按流水抽成</strong>——没客单时不占用、不付费，零空置风险；仅对凌晨 00:00–08:00 极低谷才会做 2.5–3.5 折时段买断。原机房闲着也是 0 收入，只要单价高于边际电费（¥0.28–0.45/卡·时）即纯赚。</div>
+      <div class="gt-sec"><strong>2. 计算基准：</strong><code>闲时拿卡价 = 市场标准弹性按时价 × 40%~50%</code></div>
+      <table class="gt-mini-table">
+        <thead><tr><th>主流卡型</th><th>市面按时价</th><th>4–5折拿卡价</th><th>边际电费底线</th></tr></thead>
+        <tbody>
+          <tr><td>H200 (141G)</td><td>~¥22.0/时</td><td><strong>¥8.8–11.0/时</strong></td><td>~¥0.45/时</td></tr>
+          <tr><td>H20 (96G)</td><td>~¥7.5/时 <small>(零售9.98)</small></td><td><strong>¥3.0–3.8/时</strong></td><td>~¥0.30/时</td></tr>
+          <tr><td>昇腾 910B</td><td>~¥4.5/时</td><td><strong>¥1.8–2.3/时</strong></td><td>~¥0.33/时</td></tr>
+          <tr><td>4090 / 5090</td><td>~¥1.9–2.1/时</td><td><strong>¥0.75–1.05/时</strong></td><td>~¥0.28/时</td></tr>
+        </tbody>
+      </table>
+    `
+  },
+  "表内硬件折旧": {
+    full: "On-Balance-Sheet Depreciation（资产负债表内固定资产折旧）",
+    cat: "财务与资产准则",
+    wide: true,
+    def: "运营方自己出钱买服务器，硬件作为“固定资产”记在自己账上（表内）。<strong>核心影响：</strong>无论机器有没有客户用、哪怕空转 0 收入，每月都必须刚性计提折旧计入营业成本（例：1,500 万硬件按 5 年折旧每年刚性扣成本 300 万，按 3 年折旧每年扣 500 万），一旦利用率下滑，毛利率会迅速跌穿至负数。"
+  },
+  "表内折旧": {
+    full: "On-Balance-Sheet Depreciation（资产负债表内固定资产折旧）",
+    cat: "财务与资产准则",
+    wide: true,
+    def: "运营方自己出钱买服务器，硬件作为“固定资产”记在自己账上（表内）。<strong>核心影响：</strong>无论机器有没有客户用、哪怕空转 0 收入，每月都必须刚性计提折旧计入营业成本（例：1,500 万硬件按 5 年折旧每年刚性扣成本 300 万，按 3 年折旧每年扣 500 万），一旦利用率下滑，毛利率会迅速跌穿至负数。"
+  },
+  "硬件折旧表外化": {
+    full: "Off-Balance-Sheet Depreciation（固定资产与折旧风险表外化）",
+    cat: "财务与资产准则",
+    wide: true,
+    def: "服务器由外部 1–2 千万投资人或上游机房出资购买，资产和折旧记在<strong>出资方账上（运营方表外）</strong>。运营方仅按实际产出的算力/Token 流水与出资方按比例分润——<strong>有收入才分钱，没收入不背刚性折旧亏损</strong>。<br><span style='color:var(--rose);font-weight:600;'>审计红线：</span>若签了“固定金额刚性保底回报”，会计准则会将其重分类为表内租赁负债，表外优势立刻失效。"
+  },
+  "折旧表外化": {
+    full: "Off-Balance-Sheet Depreciation（固定资产与折旧风险表外化）",
+    cat: "财务与资产准则",
+    wide: true,
+    def: "服务器由外部 1–2 千万投资人或上游机房出资购买，资产和折旧记在<strong>出资方账上（运营方表外）</strong>。运营方仅按实际产出的算力/Token 流水与出资方按比例分润——<strong>有收入才分钱，没收入不背刚性折旧亏损</strong>。<br><span style='color:var(--rose);font-weight:600;'>审计红线：</span>若签了“固定金额刚性保底回报”，会计准则会将其重分类为表内租赁负债，表外优势立刻失效。"
+  },
+  "表外折旧": {
+    full: "Off-Balance-Sheet Depreciation（固定资产与折旧风险表外化）",
+    cat: "财务与资产准则",
+    wide: true,
+    def: "服务器由外部 1–2 千万投资人或上游机房出资购买，资产和折旧记在<strong>出资方账上（运营方表外）</strong>。运营方仅按实际产出的算力/Token 流水与出资方按比例分润——<strong>有收入才分钱，没收入不背刚性折旧亏损</strong>。<br><span style='color:var(--rose);font-weight:600;'>审计红线：</span>若签了“固定金额刚性保底回报”，会计准则会将其重分类为表内租赁负债，表外优势立刻失效。"
+  },
+  "表外融资租赁": {
+    full: "名义表外、实质刚性负债的保底代运营陷阱",
+    cat: "财务风控警示",
+    def: "一旦运营方向投资人承诺“无论出租率多少每年保底固定回报”，就等价于向投资人借高息贷款买卡，下跌风险 100% 回到运营方自己身上。"
+  },
   "CapEx": {
     full: "Capital Expenditure（资本性支出）",
     cat: "财务术语",

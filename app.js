@@ -954,6 +954,7 @@
       </div>
       ${investorNote}
     `;
+    enhanceGlossary(explainer);
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const tests = [];
@@ -1388,6 +1389,11 @@
   // -------------------------
   // 10. 专业名词自动识别与悬浮解释引擎（支持静态文本 + 动态抽屉/面板）
   // -------------------------
+  // 复用主词条给同义短语别名，保证全页各处“4–5折拿卡”等表述统一触发详细解释
+  ["4–5折拿闲时卡", "4–5折拿卡", "4–5 折低价拿闲时卡"].forEach((alias) => {
+    GLOSSARY_TERMS[alias] = GLOSSARY_TERMS["4–5 折拿闲时卡"];
+  });
+
   const glossaryKeys = Object.keys(GLOSSARY_TERMS).sort((a, b) => b.length - a.length);
   const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // 对纯英文缩写增加词边界，避免误命中普通英文单词片段；含中文或空格的术语直接匹配
@@ -1460,6 +1466,7 @@
     const info = GLOSSARY_TERMS[term];
     if (!info) return;
 
+    tooltipEl.classList.toggle("gt-wide", !!info.wide);
     tooltipEl.innerHTML = `
       <div class="gt-head">
         <span class="gt-term">${term}</span>
