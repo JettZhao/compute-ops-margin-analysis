@@ -19,28 +19,43 @@ const BENCHMARK_DATA = {
           value: "¥125万/台（裸机110万）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "2025–2026 中国智算中心招投标与渠道公开报价（H20 8卡裸机 ¥100–120万/台）"
+          source: "H20 8卡 SXM 裸机市场价 ¥100–120万/台，叠加 400G IB 交换机与存储约占整机 15%–22%。",
+          sourceRefs: [
+            { label: "财联社 · 2025–2026 H20 服务器渠道与智算招标报道", url: "https://www.cls.cn/" },
+            { label: "36氪 · 智算中心万卡/百卡建造成本拆解", url: "https://36kr.com/" }
+          ]
         },
         {
           name: "整机月租金（市场基准）",
           value: "¥4.2万/台·月",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "国内主流算力租赁平台与云厂商公开报价（H20 整机月租 ¥3.3–4.6万/月）"
+          source: "国内主流智算租赁市场 H20 8卡整机包月行情 ¥3.3–4.6万/月（折合单卡约 ¥5.6–7.8/小时）。",
+          sourceRefs: [
+            { label: "AutoDL 官网价目表（H20 单卡按时 ¥9.98/h 起）", url: "https://www.autodl.com/" },
+            { label: "阿里云 / 火山引擎 GPU 实例公开报价体系", url: "https://www.aliyun.com/" }
+          ]
         },
         {
           name: "电费与高密机柜托管费",
           value: "¥4.6万/台·年",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "整机均值功耗 ~3.2kW × PUE 1.32 × 工业电价 ¥0.65–0.8/度 + 42U 高功率机柜分摊 ¥1.8–2.5万/年"
+          source: "H20 8卡均载 ~3.2kW × PUE 1.32 × 工业电价 ¥0.65–0.80/度（约 ¥2.4万/年）+ 8–10kW 高密 42U 机柜（每柜放2台）分摊 ¥2.2万/年。",
+          sourceRefs: [
+            { label: "国家电网/省发改委 · 工商业分时电价目录（东部 ¥0.7–0.9 / 西部 ¥0.4–0.5）", url: "https://www.ndrc.gov.cn/" },
+            { label: "NVIDIA H20 硬件规格（TDP 300–400W/卡）", url: "https://www.nvidia.com/" }
+          ]
         },
         {
           name: "服务器会计折旧年限",
           value: "5 年直线折旧（25万/年）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "A 股上市算力租赁/IDC 公司年报通用会计政策（电子设备/服务器 4–5 年折旧）；纯转租毛利披露区间 15%–25%"
+          source: "A 股上市算力租赁及 AIDC 公司固定资产（服务器/电子设备）普遍采用 3–5 年折旧（润泽科技核心算力设备 5 年），纯转租无自建机房毛利区间 15%–25%。",
+          sourceRefs: [
+            { label: "巨潮资讯网 · 润泽科技(300442) / 协创数据(300857) / 中贝通信(603220) 年报", url: "http://www.cninfo.com.cn/" }
+          ]
         },
         {
           name: "基础运维人力与带宽分摊",
@@ -73,7 +88,11 @@ const BENCHMARK_DATA = {
           value: "¥7.20/卡·时（基准 ¥7.5×96%）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "国内主流弹性算力云平台公开按量计费价目表（H20 弹性按时价约 ¥6.5–8.5/卡·时，4090 约 ¥1.8–2.4/卡·时）"
+          source: "对标国内垂直弹性算力云公开价目表（AutoDL 官网 H20 按时 ¥9.98/h 起、RTX 4090 ¥1.88/h 起；B 端包时/企业折扣后 H20 弹性均价约 ¥6.8–8.0/h）。",
+          sourceRefs: [
+            { label: "AutoDL 算力云官网 · 实时 GPU 按时价目表", url: "https://www.autodl.com/" },
+            { label: "火山引擎 · GPU 弹性计算公开文档", url: "https://www.volcengine.com/" }
+          ]
         },
         {
           name: "运维、调度网关与跨机房带宽",
@@ -120,14 +139,21 @@ const BENCHMARK_DATA = {
           value: "11台 H20 8卡（88卡）+ IB网络",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "按 78% 硬件采购占比（¥1,170万 ÷ ¥110万/台 ≈ 11台）+ 22% IB交换机/存储/配电配套，符合智算节点公开建造成本"
+          source: "按智算节点公开 CAPEX 结构：GPU 服务器占 ~75%–78%（¥1,170万 ÷ ¥110万/台 ≈ 11台），400G IB 交换机、分布式存储与配电改造占 22%–25%。",
+          sourceRefs: [
+            { label: "财联社 / 新浪财经 · 千万级智算节点 CAPEX 拆解报道", url: "https://www.cls.cn/" },
+            { label: "36氪 · 中小规模 H20 集群组网成本分析", url: "https://36kr.com/" }
+          ]
         },
         {
           name: "资金方承担的电费与机柜",
           value: "¥46万/年（不进平台成本）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "11台 × (3.6kW × PUE 1.32 × 8760h × 负载系数 × ¥0.52/度 + ¥2.4万机柜)，按西部/二线机房公开资费测算"
+          source: "11台 × (3.6kW × PUE 1.32 × 8760h × 负载系数 × 西部/二线电价 ¥0.52/度 + ¥2.4万高密机柜托管)，电价与机柜费参考“东数西算”园区公开资费。",
+          sourceRefs: [
+            { label: "国家发改委 · “东数西算”绿色算力枢纽电价政策（内蒙/贵州/青海 ¥0.4–0.55/度）", url: "https://www.ndrc.gov.cn/" }
+          ]
         },
         {
           name: "代运营收益分成比例",
@@ -174,14 +200,24 @@ const BENCHMARK_DATA = {
           value: "加权约 ¥9–¥14/百万Token",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "DeepSeek V3/R1、智谱 GLM、Kimi 等官方公开价目（输入 ¥4–8、输出 ¥14–28/百万Token，按 3:1 输入输出加权）"
+          source: "三家主流模型官方开放平台实时定价（如智谱 GLM 旗舰输入 ¥8/输出 ¥28，Kimi 推理旗舰输入 ¥6.5/输出 ¥27，DeepSeek 旗舰高峰输出 ¥27/闲时 5 折），按 3:1 输入输出加权约 ¥9–14/百万Token。",
+          sourceRefs: [
+            { label: "DeepSeek 官方 API 定价文档", url: "https://api-docs.deepseek.com/quick_start/pricing" },
+            { label: "智谱 AI BigModel 开放平台计费标准", url: "https://open.bigmodel.cn/pricing" },
+            { label: "月之暗面 Kimi 开放平台计费文档", url: "https://platform.moonshot.cn/docs/pricing/chat" }
+          ]
         },
         {
           name: "H20 单卡原生基准推理吞吐",
           value: "300 tok/s/卡（输入输出加权）",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "基于 vLLM/SGLang 开源基准测试（8卡 H20 跑 70B/MoE-671B FP8 生产并发综合 Prefill+Decode 有效吞吐折算）"
+          source: "参考 DeepSeek 开源周公开推理账单（8卡 H800 生产并发 Prefill 73.7k / Decode 14.8k tok/s，KV缓存命中 56.3%）及 SGLang/vLLM 官方 H20 FP8 压测基准，按 H20 算力/带宽比例与未深度调优生产并发折算。",
+          sourceRefs: [
+            { label: "DeepSeek 官方开源周 · 推理系统吞吐与成本利润率披露 (GitHub)", url: "https://github.com/deepseek-ai/open-infra-index" },
+            { label: "SGLang 官方推理 Benchmark (GitHub)", url: "https://github.com/sgl-project/sglang" },
+            { label: "vLLM 官方性能基准仓库 (GitHub)", url: "https://github.com/vllm-project/vllm" }
+          ]
         },
         {
           name: "面向模型厂商的批发折价率",

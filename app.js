@@ -62,16 +62,28 @@
     };
 
     const rowsHtml = item.params
-      .map(
-        (p) => `
+      .map((p) => {
+        const refsHtml =
+          p.sourceRefs && p.sourceRefs.length
+            ? `<div class="source-ref-list">${p.sourceRefs
+                .map(
+                  (r) =>
+                    `<a class="source-ref-link" href="${r.url}" target="_blank" rel="noopener noreferrer">↗ ${r.label}</a>`
+                )
+                .join("")}</div>`
+            : "";
+        return `
       <tr>
         <td><strong>${p.name}</strong></td>
         <td style="white-space:nowrap;font-weight:700;">${p.value}</td>
         <td><span class="prov-badge ${tagClassMap[p.tagType]}">${p.tagLabel}</span></td>
-        <td style="color:var(--text-muted);">${p.source}</td>
+        <td style="color:var(--text-muted);">
+          <div>${p.source}</div>
+          ${refsHtml}
+        </td>
       </tr>
-    `
-      )
+    `;
+      })
       .join("");
 
     drawer.innerHTML = `
