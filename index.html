@@ -73,8 +73,28 @@
       <div class="callout-bar">
         <div class="callout-icon">i</div>
         <div class="callout-body">
-          <strong>核心财务前置说明（总额法 Gross vs 净额法 Net）：</strong>
-          分析算力运营毛利率必须严格区分收入确认口径。若以<strong>总额法</strong>（全额确认算力流水，将付给闲时机房或投资人的分成计入营业成本），毛利率表现为 25%–58%；若以<strong>净额法</strong>（仅确认代运营管理费与平台抽成），名义毛利率可跳升至 60%–82%。<strong>唯有在「购入卡时 → 软件加速转为 Token 售卖」完成产品形态转换时，运营方才同时拥有总额法高规模与高毛利率。</strong>
+          <div class="callout-title">
+            <strong>财务口径速览（总额法 vs 净额法）：</strong>
+            <span>两者赚到的<strong>毛利额完全相同</strong>，唯一区别在于<strong>营收分母</strong>不同（例：客户付 ¥100，付机房/投资人 ¥70，运维带宽 ¥6，平台实赚毛利均 = ¥24）</span>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <div class="formula-head">
+                <span class="formula-tag tag-gross">总额法 Gross</span>
+                <span class="formula-when">适用：买卡时转加速 Token 等重加工模式</span>
+              </div>
+              <div class="formula-expr">毛利率 = (总流水 − 算力分成/采购 − 运维带宽) ÷ <strong>总流水</strong></div>
+              <div class="formula-example">示例：(100 − 70 − 6) ÷ 100 = <strong>24%</strong>（确认营收 ¥100，毛利 ¥24）</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-head">
+                <span class="formula-tag tag-net">净额法 Net</span>
+                <span class="formula-when">适用：纯代运营抽成 / 居间撮合模式</span>
+              </div>
+              <div class="formula-expr">毛利率 = (平台抽成 − 运维带宽) ÷ <strong>平台抽成</strong></div>
+              <div class="formula-example">示例：(30 − 6) ÷ 30 = <strong>80%</strong>（确认营收 ¥30，毛利仍为 ¥24）</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
