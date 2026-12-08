@@ -602,53 +602,104 @@
 
   function renderHeatmap() {
     const wrap = document.getElementById("heatmapContainer");
+    const titleEl = document.getElementById("heatmapTitle");
+    const legendEl = document.getElementById("heatmapLegendNote");
     const utils = [50, 65, 78, 88];
-    const accels = [0.75, 1.0, 1.2, 1.4, 1.65];
+    const usesAccel = state.monetizationMode === "token" || state.monetizationMode === "maas";
 
-    if (state.monetizationMode === "gpu_hour") {
-      // 弹性卡时模式：展示 利用率 × 采购/分成参数 的毛利率矩阵
-      const cols = state.supplyMode === "idle" ? [38, 45, 52, 60, 68] : [20, 25, 30, 35, 40];
-      const colTitle = state.supplyMode === "idle" ? "闲时拿卡折扣" : "运营方分成";
-      let html = `<table class="heatmap-table"><thead><tr><th>利用率 \\ ${colTitle}</th>`;
-      cols.forEach((c) => (html += `<th>${c}%</th>`));
-      html += `</tr></thead><tbody>`;
+    let colProp = "accelMultiplier";
+    let colTitle = "推理调优倍率";
+    let cols = [0.75, 1.0, 1.2, 1.4, 1.6];
+    let fmtCol = (c) => `${c.toFixed(2)}x`;
+    let tolCol = 0.11;
 
-      utils.forEach((u) => {
-        html += `<tr><th>${u}%</th>`;
-        cols.forEach((c) => {
-          const simCfg = {
-            ...state,
-            utilization: u,
-            idleBuyRatio: state.supplyMode === "idle" ? c : state.idleBuyRatio,
-            operatorShare: state.supplyMode === "investor" ? c : state.operatorShare
-          };
-          const gm = computeEconomics(simCfg).grossMarginPct;
-          html += `<td class="heatmap-cell" style="${heatColor(gm)}">${gm.toFixed(1)}%</td>`;
-        });
-        html += `</tr>`;
-      });
-      html += `</tbody></table>`;
-      wrap.innerHTML = html;
-      return;
+    if (!usesAccel) {
+      if (state.supplyMode === "idle") {
+        colProp = "idleBuyRatio";
+        colTitle = "闲时拿卡折扣";
+        cols = [38, 45, 52, 60, 68];
+        fmtCol = (c) => `${c}%`;
+        tolCol = 3.5;
+      } else if (state.supplyMode === "investor") {
+        colProp = "operatorShare";
+        colTitle = "运营方分成比例";
+        cols = [20, 25, 30, 35, 40];
+        fmtCol = (c) => `${c}%`;
+        tolCol = 2.5;
+      } else {
+        colProp = "cardPriceDiscount";
+        colTitle = "卡时售价系数";
+        cols = [75, 85, 95, 105, 115];
+        fmtCol = (c) => `${c}%`;
+        tolCol = 5;
+      }
     }
 
-    let html = `<table class="heatmap-table"><thead><tr><th>利用率 \\ 加速倍率</th>`;
-    accels.forEach((a) => (html += `<th>${a.toFixed(2)}x</th>`));
+    if (titleEl) {
+      titleEl.textContent = `双变量交叉沙盘：集群利用率 × ${colTitle}`;
+    }
+    if (legendEl) {
+      legendEl.textContent =
+        state.supplyMode === "investor"
+          ? "上行：平台年毛利(毛利率) · 下行：投资人回本周期｜绿=双赢区(回本≤38月) · 点击格子可代入"
+          : "上行：运营方年毛利额 · 下行：综合毛利率｜绿=高毛利健康区(≥35%) · 点击格子可代入";
+    }
+
+    let html = `<table class="heatmap-table"><thead><tr><th>利用率 \\ ${colTitle}</th>`;
+    cols.forEach((c) => (html += `<th>${fmtCol(c)}</th>`));
     html += `</tr></thead><tbody>`;
 
     utils.forEach((u) => {
       html += `<tr><th>${u}%</th>`;
-      accels.forEach((a) => {
-        const simCfg = { ...state, utilization: u, accelMultiplier: a };
-        const gm = computeEconomics(simCfg).grossMarginPct;
-        const isCurrent = Math.abs(u - state.utilization) <= 5 && Math.abs(a - state.accelMultiplier) <= 0.12;
-        html += `<td class="heatmap-cell ${isCurrent ? "current" : ""}" style="${heatColor(gm)}">${gm.toFixed(1)}%</td>`;
+      cols.forEach((c) => {
+        const simCfg = { ...state, utilization: u, [colProp]: c };
+        const r = computeEconomics(simCfg);
+        const gm = r.grossMarginPct;
+        const gp = r.grossProfitWan;
+        const pb = r.paybackMonths;
+        const isCurrent = Math.abs(u - state.utilization) <= 5 && Math.abs(c - state[colProp]) <= tolCol;
+
+        let styleStr = "";
+        let subLine = "";
+
+        if (state.supplyMode === "investor") {
+          const pbTxt = !Number.isFinite(pb) || pb > 120 ? "回本>10年" : `回本${pb.toFixed(0)}月`;
+          subLine = `${gm.toFixed(1)}% · ${pbTxt}`;
+          if (gp >= 100 && pb <= 38) {
+            styleStr = "background:rgba(16,185,129,0.22);color:var(--emerald);";
+          } else if (gp > 30 && pb <= 55) {
+            styleStr = "background:rgba(56,189,248,0.16);color:var(--cyan);";
+          } else if (gp > 0) {
+            styleStr = "background:rgba(245,158,11,0.18);color:var(--amber);";
+          } else {
+            styleStr = "background:rgba(244,63,94,0.22);color:var(--rose);";
+          }
+        } else {
+          subLine = `毛利率 ${gm.toFixed(1)}%`;
+          styleStr = heatColor(gm);
+        }
+
+        const gpSign = gp >= 0 ? "+" : "";
+        html += `
+          <td class="heatmap-cell ${isCurrent ? "current" : ""}" data-u="${u}" data-c="${c}" style="${styleStr}" title="点击将利用率设为 ${u}%、${colTitle}设为 ${fmtCol(c)}">
+            <div class="hm-main">${gpSign}${gp.toFixed(0)}万/年</div>
+            <div class="hm-sub">${subLine}</div>
+          </td>
+        `;
       });
       html += `</tr>`;
     });
 
     html += `</tbody></table>`;
     wrap.innerHTML = html;
+
+    wrap.querySelectorAll(".heatmap-cell").forEach((td) => {
+      td.addEventListener("click", () => {
+        state.utilization = Number(td.dataset.u);
+        state[colProp] = Number(td.dataset.c);
+        updateSimulator();
+      });
+    });
   }
 
   function heatColor(gm) {

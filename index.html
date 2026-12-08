@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-nomece" />
+  <link rel="stylesheet" href="styles.css?v=20261208-matrix" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -828,12 +828,15 @@
             <div id="waterfallChart" class="chart-box"></div>
           </div>
 
-          <!-- 敏感性热力图：利用率 × 推理加速倍率 -->
+          <!-- 双变量交叉生死线沙盘 -->
           <div class="panel sim-chart-panel">
             <div class="panel-head-inline">
-              <h3>毛利率敏感性矩阵（利用率 × 推理加速倍率）</h3>
-              <span class="mini-note">当前其他参数固定 · 绿色代表健康毛利区（≥35%）</span>
+              <h3 id="heatmapTitle">双变量交叉沙盘：盈亏与回本生死线</h3>
+              <span class="mini-note" id="heatmapLegendNote">点击任意格子可直接代入该参数组合</span>
             </div>
+            <p class="mini-note" id="heatmapPurposeNote" style="margin:0 0 10px;">
+              意义：单滑块只能看 1 个点，二维交叉表让你同时看清「两个核心变量叠加变动」时的双赢安全区（绿）与亏损/回本断裂区（橙红），用于划定商务谈判底线与运营 KPI 红线。
+            </p>
             <div id="heatmapContainer" class="heatmap-wrap"></div>
           </div>
         </div>
@@ -905,7 +908,7 @@
   <!-- 全局专业名词悬浮解释气泡 -->
   <div id="glossaryTooltip" class="glossary-tooltip hidden" role="tooltip" aria-hidden="true"></div>
 
-  <script src="data.js?v=20261208-nomece"></script>
-  <script src="app.js?v=20261208-nomece"></script>
+  <script src="data.js?v=20261208-matrix"></script>
+  <script src="app.js?v=20261208-matrix"></script>
 </body>
 </html>
