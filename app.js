@@ -909,6 +909,29 @@
         ? "总额法"
         : "净额法";
 
+    const activeCell = BENCHMARK_DATA.meceMatrix.cells[`${state.supplyMode}__${state.monetizationMode}`];
+    const cellLabel = activeCell ? `${activeCell.code} ${activeCell.title}` : "自定义场景";
+    const capitalOwnerNote =
+      state.supplyMode === "investor"
+        ? `投资人出资 ${baseRes.actualInvestmentWan}万（平台硬件CapEx=¥0，仅垫一次性实施 ${state.onboardingCostWan}万）`
+        : state.supplyMode === "idle"
+        ? `等效 ${baseRes.actualInvestmentWan}万闲时算力规模（平台硬件CapEx=¥0，原机房出资）`
+        : `运营方自有资金投入 ${baseRes.actualInvestmentWan}万（表内折旧 ${baseRes.annualDepreciationWan.toFixed(0)}万/年）`;
+
+    const denomExplain =
+      state.supplyMode === "self"
+        ? `分母（年度总营收）= ${baseRes.totalCards}卡 × 8760h × ${state.utilization}%利用率 × 96%有效率 × ¥${baseRes.revenuePerCardHour.toFixed(2)}/时 = ${baseRes.recognizedRevenueWan.toFixed(0)}万`
+        : state.accountingMethod === "gross"
+        ? `分母（总额法全流水）= ${baseRes.totalCards}卡 × 8760h × ${state.utilization}%利用率 × ${state.supplyMode === "idle" ? "93%" : "96%"}有效率 × ¥${baseRes.revenuePerCardHour.toFixed(2)}/时 = ${baseRes.recognizedRevenueWan.toFixed(0)}万`
+        : `分母（净额法平台留存）= 总流水 ${baseRes.poolGrossRevenueWan.toFixed(0)}万 − 算力分成/采购 ${baseRes.supplyPayoutWan.toFixed(0)}万 = ${baseRes.recognizedRevenueWan.toFixed(0)}万`;
+
+    const numerExplain =
+      state.supplyMode === "self"
+        ? `分子（年毛利额）= ${baseRes.recognizedRevenueWan.toFixed(0)}万 − 折旧${baseRes.annualDepreciationWan.toFixed(0)}万 − 电柜${baseRes.idcOpexWan.toFixed(0)}万 − 运维${baseRes.operatorDirectOpsWan.toFixed(0)}万 − 实施摊销${baseRes.annualOnboardingWan.toFixed(1)}万 = ${baseGp.toFixed(0)}万`
+        : state.accountingMethod === "gross"
+        ? `分子（年毛利额）= ${baseRes.recognizedRevenueWan.toFixed(0)}万 − ${state.supplyMode === "investor" ? "资金方分成" : "闲时拿卡"}${baseRes.supplyPayoutWan.toFixed(0)}万 − 运维带宽${baseRes.operatorDirectOpsWan.toFixed(0)}万 − 实施摊销${baseRes.annualOnboardingWan.toFixed(1)}万 = ${baseGp.toFixed(0)}万`
+        : `分子（年毛利额）= 平台留存${baseRes.recognizedRevenueWan.toFixed(0)}万 − 运维带宽${baseRes.operatorDirectOpsWan.toFixed(0)}万 − 实施摊销${baseRes.annualOnboardingWan.toFixed(1)}万 = ${baseGp.toFixed(0)}万`;
+
     badge.textContent = isProfit
       ? `当前基准年毛利额：${baseGp.toFixed(0)} 万元/年（毛利率 ${baseGm.toFixed(1)}% · ${modeLabel}）`
       : `当前基准毛利率：${baseGm.toFixed(1)}%（年毛利额 ${baseGp.toFixed(0)} 万 · ${modeLabel}）`;
@@ -920,11 +943,14 @@
 
     explainer.innerHTML = `
       <div>
-        <strong>全链路 1 对 1 对齐（01–06 环节）：</strong>每条龙卷风均对应下方作战台的一个完整环节，并标注<span class="ctrl-badge ctrl-internal" style="margin:0 4px;">内部强可控</span>（靠研发/调度/运维团队自主落地）与<span class="ctrl-badge ctrl-external" style="margin:0 4px;">内外博弈</span>（受市场行情或商务条款制约）。点击任意条可直接定位到下方对应环节的微观抓手。
+        <strong>当前联动基准（${cellLabel} · ${baseRes.spec.shortName} ${baseRes.numServers}台/${baseRes.totalCards}卡）：</strong>${capitalOwnerNote}
       </div>
       <div class="method-formula">
-        <strong>计算公式（控制变量法）：</strong>
-        <code>${isProfit ? "Δ 万元 = 单变量变动后的年毛利额 − 当前基准年毛利额" : "Δ pct = 单变量变动后的毛利率 − 当前基准毛利率"}</code>（按总影响跨度降序排列）
+        <strong>毛利分母与分子验算：</strong>
+        <code>${denomExplain}</code> ； <code>${numerExplain}</code> → <strong>${baseGp.toFixed(0)} ÷ ${baseRes.recognizedRevenueWan.toFixed(0)} = ${baseGm.toFixed(1)}%</strong>
+      </div>
+      <div>
+        <strong>全链路 1 对 1 对齐（01–06 环节）：</strong>每条龙卷风均对应下方作战台的一个完整环节，并标注<span class="ctrl-badge ctrl-internal" style="margin:0 4px;">内部强可控</span>与<span class="ctrl-badge ctrl-external" style="margin:0 4px;">内外博弈</span>；点击任意条直接跳转对应环节抓手。
       </div>
       ${investorNote}
     `;
