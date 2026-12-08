@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-sec2" />
+  <link rel="stylesheet" href="styles.css?v=20261208-gpu" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -331,16 +331,33 @@
             <h3>中小投资人共建机房 · 全托管代运营</h3>
           </div>
           <p class="panel-intro">
-            为什么恰好锁定 <strong>1,000万–2,000万元</strong> 投资人？该体量刚好够搭建一个<strong>独立成型的推理节点</strong>（如 8–16 台 H20 8卡 = 64–128卡，或 40–80 台消费推理卡），既具备 IB/RoCE 组网与满血大模型部署门槛，又无需走大型国企/银行漫长审批流程，募资扩张极快。
+            为什么恰好锁定 <strong>1,000万–2,000万元</strong> 投资人？该体量刚好够搭建一个<strong>独立成型的异构推理节点</strong>（按投资人偏好与下游客户需求，可灵活配置 <strong>H200、H20、华为昇腾 910B/910C 或 4090/5090</strong>），既具备高速组网与满血大模型部署门槛，又无需走大型国企/银行漫长审批流程。
           </p>
 
           <div class="capex-breakdown">
-            <div class="capex-title">典型 1,500 万元投资人节点资金拆解（以 H20 8卡为例）</div>
+            <div class="capex-title">典型 1,500 万元投资节点通用资金结构（硬件约 76%–80% + 网络存储与配电 20%–24%）</div>
             <div class="stacked-bar" aria-label="1500万资金分配条">
-              <div class="seg seg-hw" style="width: 78%;">GPU服务器 78%（1170万 · 约11台/88卡）</div>
+              <div class="seg seg-hw" style="width: 78%;">GPU/NPU 服务器 ~78%（1,170万）</div>
               <div class="seg seg-net" style="width: 12%;">网络 12%</div>
               <div class="seg seg-op" style="width: 10%;">预备 10%</div>
             </div>
+          </div>
+
+          <!-- 1,500万投资节点多元卡型配置横评（H200 / H20 / 昇腾 910B·910C / 4090·5090） -->
+          <div class="hw-compare-wrap">
+            <div class="capex-title">1,500 万投资节点 · 五大主流卡型配置对比（点击任意卡型直接代入模拟器验算）</div>
+            <table class="hw-compare-table">
+              <thead>
+                <tr>
+                  <th>卡型（8卡整机）</th>
+                  <th>1,500万可配</th>
+                  <th>商业定位与毛利特征</th>
+                </tr>
+              </thead>
+              <tbody id="investorHwTableBody">
+                <!-- JS 动态渲染 -->
+              </tbody>
+            </table>
           </div>
 
           <div class="two-ledgers">
@@ -497,11 +514,13 @@
           </div>
 
           <div class="control-group">
-            <label class="control-label" for="hardwareSelect">集群硬件配置</label>
+            <label class="control-label" for="hardwareSelect">集群硬件配置（支持英伟达与国产昇腾多卡型）</label>
             <select id="hardwareSelect" class="select-input">
-              <option value="h20">NVIDIA H20 (8卡整机 · 110万/台)</option>
-              <option value="rtx4090">消费推理卡 4090/5090 (8卡整机 · 22万/台)</option>
-              <option value="ascend">国产算力 910B级 (8卡整机 · 95万/台)</option>
+              <option value="h200">NVIDIA H200 (8卡 · 141GB HBM3e · 260万/台)</option>
+              <option value="h20" selected>NVIDIA H20 (8卡 · 96GB HBM3 · 110万/台)</option>
+              <option value="ascend910b">华为昇腾 910B (8卡 · 国产信创主力 · 140万/台)</option>
+              <option value="ascend910c">华为昇腾 910C 级 (8卡 · 国产旗舰 · 210万/台)</option>
+              <option value="rtx4090">消费推理卡 4090/5090 (8卡 · 22万/台)</option>
             </select>
           </div>
 
@@ -681,7 +700,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208-sec2"></script>
-  <script src="app.js?v=20261208-sec2"></script>
+  <script src="data.js?v=20261208-gpu"></script>
+  <script src="app.js?v=20261208-gpu"></script>
 </body>
 </html>

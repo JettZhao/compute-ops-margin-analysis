@@ -244,6 +244,42 @@
   }
 
   // -------------------------
+  // 3.5 渲染 1,500 万投资节点多卡型配置对比表（H200 / H20 / 昇腾 910B·910C / 4090）
+  // -------------------------
+  function renderInvestorHardwareTable() {
+    const tbody = document.getElementById("investorHwTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = Object.entries(BENCHMARK_DATA.hardwareSpecs)
+      .map(([hwKey, spec]) => {
+        const servers = Math.max(1, Math.round((1500 * spec.capexRatioHardware) / spec.serverPriceWan));
+        const cards = servers * spec.cardsPerServer;
+        return `
+          <tr data-hw="${hwKey}" title="点击加载该卡型到模拟器测算">
+            <td style="white-space:nowrap;"><strong>${spec.shortName}</strong><br><span style="color:var(--text-dim);font-size:11px;">约 ¥${spec.serverPriceWan}万/台</span></td>
+            <td style="white-space:nowrap;"><strong>${servers} 台 / ${cards} 卡</strong></td>
+            <td style="color:var(--text-muted);">${spec.fitNote}<span class="hw-try-tag">去测算 ↘</span></td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tbody.querySelectorAll("tr[data-hw]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        state.supplyMode = "investor";
+        state.monetizationMode = "token";
+        state.hardware = tr.dataset.hw;
+        state.investmentWan = 1500;
+        const matched = BENCHMARK_DATA.meceMatrix.cells["investor__token"];
+        if (matched) {
+          document.getElementById("presetDesc").textContent = `${matched.desc}（已切换为 ${BENCHMARK_DATA.hardwareSpecs[state.hardware].shortName} 集群）`;
+        }
+        updateSimulator();
+        document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+
+  // -------------------------
   // 4. 推理加速倍率 vs 单卡产值 & 毛利率双轴 SVG 图
   // -------------------------
   function renderAccelChart() {
@@ -1115,6 +1151,7 @@
   // -------------------------
   renderInspector(state.activeNode);
   renderDirections();
+  renderInvestorHardwareTable();
   renderAccelChart();
   initMeceMatrix();
   bindSimulatorEvents();

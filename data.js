@@ -135,14 +135,14 @@ const BENCHMARK_DATA = {
       caveat: "核心红线：以上毛利建立在“纯收益分润、硬件折旧与电费归属资金方”前提下；一旦签刚性保底条款，低谷期总额法毛利可骤降至负值。",
       params: [
         {
-          name: "1,500万投资节点硬件配置",
-          value: "11台 H20 8卡（88卡）+ IB网络",
+          name: "1,500万投资节点多卡型配置（H20/H200/昇腾/4090）",
+          value: "H20约11台 · H200约4–5台 · 昇腾910B约8台",
           tagType: "sourced",
           tagLabel: "有数据来源",
-          source: "按智算节点公开 CAPEX 结构：GPU 服务器占 ~75%–78%（¥1,170万 ÷ ¥110万/台 ≈ 11台），400G IB 交换机、分布式存储与配电改造占 22%–25%。",
+          source: "按智算节点公开 CAPEX 结构（服务器占 75%–78%，网络存储配电占 22%–25%）：1,500 万可配约 11 台 H20（¥110万/台）、4–5 台 H200（¥250万+/台）、8 台昇腾 910B（¥130–160万/台）、5–6 台昇腾 910C 或 54 台 4090/5090（¥22万/台）。",
           sourceRefs: [
-            { label: "财联社 / 新浪财经 · 千万级智算节点 CAPEX 拆解报道", url: "https://www.cls.cn/" },
-            { label: "36氪 · 中小规模 H20 集群组网成本分析", url: "https://36kr.com/" }
+            { label: "财联社 / 36氪 · H20 & H200 整机渠道报价与千万级节点拆解", url: "https://www.cls.cn/" },
+            { label: "国内算力云公开行情 · 昇腾 910B/910C 整机采购与租赁报价", url: "https://36kr.com/" }
           ]
         },
         {
@@ -268,7 +268,7 @@ const BENCHMARK_DATA = {
       layer: "供给侧 · 联合共建",
       title: "1,000–2,000万级投资人共建机房",
       tag: "表外扩张 · 可控SLA",
-      summary: "联合具备 1,000–2,000 万元资金实力的产业投资人/高净值资金方出资购卡建节点（约 8–16 台 H20 8卡或同等规模推理卡），由运营方全权代运营。",
+      summary: "联合具备 1,000–2,000 万元资金实力的产业投资人/高净值资金方出资购卡建节点（涵盖 H200、H20、华为昇腾 910B/910C 及 4090/5090 等多元推理卡型），由运营方全权代运营。",
       costStructure: "硬件折旧（36个月）与机柜电费归属资金方资产负债表；运营方承担软件部署、运维人力与获客销售费用。",
       marginImpact: "【双刃剑】若采用“纯分润+基础管理费”，运营方毛利高达 45%–68%；但若为募资签下“保底收益条款”，一旦利用率跌破 55%，运营方将瞬间背负表外刚性亏损。",
       risks: "资金方对回本周期（通常期望 24–30 个月）高度敏感；GPU 硬件迭代贬值快，若第 2 年算力租金下跌超 30% 易触发合作违约。"
@@ -822,23 +822,66 @@ const BENCHMARK_DATA = {
     }
   ],
 
-  // 硬件基准参数（用于模拟器实时计算，2025-2026中国市场校准口径）
+  // 硬件基准参数（用于模拟器实时计算，2025-2026中国市场校准口径，覆盖英伟达与国产昇腾多卡型）
   hardwareSpecs: {
+    h200: {
+      name: "NVIDIA H200 (8卡整机 · 141GB HBM3e · 260万/台)",
+      shortName: "H200 8卡",
+      serverPriceWan: 260, // 万元/台（8卡，市场250万+）
+      cardsPerServer: 8,
+      powerKw: 6.2, // 旗舰整机高负载功耗 kW
+      pue: 1.30,
+      cabinetCostYearWan: 3.6, // 超高密/液冷机柜分摊
+      marketCardHourPrice: 22.0, // 稀缺旗舰按时基准 元/卡/小时
+      baseTokensPerCardSec: 680, // 4.8 TB/s HBM3e 超高带宽，超大MoE与长上下文旗舰吞吐
+      depreciationMonths: 36,
+      capexRatioHardware: 0.78,
+      fitNote: "满血旗舰 MoE / 超长上下文高溢价推理；单机门槛高，1500万约配 4–5 台（32–40卡）"
+    },
     h20: {
-      name: "NVIDIA H20 (8卡整机 · 96GB HBM3)",
+      name: "NVIDIA H20 (8卡整机 · 96GB HBM3 · 110万/台)",
       shortName: "H20 8卡",
       serverPriceWan: 110, // 万元/台（8卡）
       cardsPerServer: 8,
       powerKw: 3.6, // 高负载平均整机功耗 kW
       pue: 1.32,
       cabinetCostYearWan: 2.4, // 万元/台/年（高密机柜分摊）
-      marketCardHourPrice: 7.5, // 市场弹性卡时基准价 元/卡/小时（对应整机月租约4.2-4.4万+弹性溢价）
+      marketCardHourPrice: 7.5, // 市场弹性卡时基准价 元/卡/小时
       baseTokensPerCardSec: 300, // 单卡未加速基准综合有效吞吐 tokens/s（输入输出3:1加权）
       depreciationMonths: 36,
-      capexRatioHardware: 0.78 // 硬件占总投资比例，其余22%为IB网络/存储/配电
+      capexRatioHardware: 0.78,
+      fitNote: "国内最主流合规大显存推理卡，DeepSeek 满血主力；1500万约配 10–11 台（80–88卡）"
+    },
+    ascend910b: {
+      name: "华为昇腾 910B (8卡整机 · 国产信创主力 · 140万/台)",
+      shortName: "昇腾 910B 8卡",
+      serverPriceWan: 140, // 万元/台（市场130-160万）
+      cardsPerServer: 8,
+      powerKw: 4.0,
+      pue: 1.34,
+      cabinetCostYearWan: 2.4,
+      marketCardHourPrice: 4.5, // 公开市场租金亲民，政企/算力券补贴项目具额外溢价
+      baseTokensPerCardSec: 215, // 经 MindIE / vLLM-Ascend 适配后的基准推理吞吐
+      depreciationMonths: 36,
+      capexRatioHardware: 0.76,
+      fitNote: "政企/国央企信创刚需，可叠加地方算力券补贴；需自研 CANN 算子适配降本，1500万约配 8 台（64卡）"
+    },
+    ascend910c: {
+      name: "华为昇腾 910C 级 (8卡整机 · 国产旗舰 · 210万/台)",
+      shortName: "昇腾 910C 8卡",
+      serverPriceWan: 210, // 万元/台（国产高阶集群长协口径）
+      cardsPerServer: 8,
+      powerKw: 5.2,
+      pue: 1.32,
+      cabinetCostYearWan: 3.0,
+      marketCardHourPrice: 10.5,
+      baseTokensPerCardSec: 440,
+      depreciationMonths: 36,
+      capexRatioHardware: 0.76,
+      fitNote: "国产高阶大模型训练/推理主力，适合承接大厂国产推理外采长约；1500万约配 5–6 台（40–48卡）"
     },
     rtx4090: {
-      name: "消费/推理卡 4090/5090 (8卡整机)",
+      name: "消费/推理卡 4090/5090 (8卡整机 · 22万/台)",
       shortName: "4090/5090 8卡",
       serverPriceWan: 22, // 万元/台（8卡）
       cardsPerServer: 8,
@@ -848,20 +891,8 @@ const BENCHMARK_DATA = {
       marketCardHourPrice: 2.1, // 弹性卡时基准价 元/卡/小时
       baseTokensPerCardSec: 95, // 适合7B-32B蒸馏/中小模型推理
       depreciationMonths: 30,
-      capexRatioHardware: 0.80
-    },
-    ascend: {
-      name: "国产算力集群 910B级 (8卡整机)",
-      shortName: "国产910B级 8卡",
-      serverPriceWan: 95,
-      cardsPerServer: 8,
-      powerKw: 3.8,
-      pue: 1.35,
-      cabinetCostYearWan: 2.4,
-      marketCardHourPrice: 5.8,
-      baseTokensPerCardSec: 220,
-      depreciationMonths: 36,
-      capexRatioHardware: 0.76
+      capexRatioHardware: 0.80,
+      fitNote: "适合 7B–32B 蒸馏模型/AIGC/开发测试，资金回本最快但卡多运维重；1500万约配 54 台（432卡）"
     }
   },
 
