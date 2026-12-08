@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 算力运营服务商业模式与毛利拆析 | 行业匿名深度研究</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">AI 算力运营 · 毛利拆析</span>
+        <span class="brand-badge">匿名研究版</span>
+      </div>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#chain">商业闭环</a>
+        <a href="#directions">四大方向</a>
+        <a href="#supply-dual">双轨供给账本</a>
+        <a href="#token-economics">模型厂商Token套利</a>
+        <a href="#simulator">毛利模拟器</a>
+        <a href="#sensitivity">敏感性与风控</a>
+      </nav>
+      <button id="themeToggle" class="theme-btn" type="button" title="切换深浅主题">
+        <span class="theme-icon">☀</span>
+        <span class="theme-text">浅色报告</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 执行摘要 -->
+    <section class="hero">
+      <div class="hero-tag-row">
+        <span class="pill pill-accent">算力运营商业模式深度拆解</span>
+        <span class="pill pill-muted">轻资产闲时聚合 × 1–2千万代运营 × 推理加速Token批发</span>
+      </div>
+      <h1>AI 算力运营各方向商业逻辑与毛利率影响拆析</h1>
+      <p class="hero-lead">
+        当传统重资产“买卡收租”毛利率被压缩至 15%–25% 时，新一代轻资产算力运营模式通过
+        <strong>「供给端轻资产池化（企业闲时算力 + 1,000–2,000万投资人共建代运营）」</strong>与
+        <strong>「技术端软件增值（弹性调度 + 开源模型自研推理加速）」</strong>，在
+        <strong>企业弹性卡时</strong> 与 <strong>头部大模型厂商 Token 批发（波峰兜底 / 价差套利）</strong> 之间重构毛利天花板。
+      </p>
+
+      <!-- 核心毛利基准条 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">对照组 · 传统重资产裸金属转租</div>
+          <div class="kpi-value muted">15% – 25%</div>
+          <div class="kpi-sub">100% 表内折旧 · 易陷价格战</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">方向一 · 闲时聚合 + 弹性卡时</div>
+          <div class="kpi-value cyan">28% – 42%</div>
+          <div class="kpi-sub">总额法口径 · 净额法可达 60%–75%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">方向二 · 1–2千万投资人代运营</div>
+          <div class="kpi-value violet">45% – 68%</div>
+          <div class="kpi-sub">管理费+分润净额口径（剔除硬件折旧）</div>
+        </div>
+        <div class="kpi-card highlight-card">
+          <div class="kpi-label">方向三 · 开源加速 → 模型厂商批发Token</div>
+          <div class="kpi-value emerald">38% – 58%</div>
+          <div class="kpi-sub">加速倍率 2x+ 驱动非线性毛利跃升</div>
+        </div>
+      </div>
+
+      <!-- 财务确认口径提示条 -->
+      <div class="callout-bar">
+        <div class="callout-icon">i</div>
+        <div class="callout-body">
+          <strong>核心财务前置说明（总额法 Gross vs 净额法 Net）：</strong>
+          分析算力运营毛利率必须严格区分收入确认口径。若以<strong>总额法</strong>（全额确认算力流水，将付给闲时机房或投资人的分成计入营业成本），毛利率表现为 25%–58%；若以<strong>净额法</strong>（仅确认代运营管理费与平台抽成），名义毛利率可跳升至 60%–82%。<strong>唯有在「购入卡时 → 软件加速转为 Token 售卖」完成产品形态转换时，运营方才同时拥有总额法高规模与高毛利率。</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 全景商业闭环交互拆解 -->
+    <section id="chain" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">01</span>
+          <h2>全景商业闭环：三层架构与毛利截留点</h2>
+        </div>
+        <p class="section-desc">点击任意业务节点，查看该环节的成本归属、对综合毛利率的传导机制及核心风险。</p>
+      </div>
+
+      <div class="chain-layout">
+        <div class="chain-diagram" role="group" aria-label="算力运营三层价值链">
+          <!-- Column 1: Supply -->
+          <div class="chain-col">
+            <div class="chain-col-title">供给侧 · 轻资产算力池</div>
+            <button class="chain-node active" data-node="supply_idle" type="button">
+              <span class="node-kicker">供给 A · 零 CapEx</span>
+              <span class="node-title">多企业机房闲时算力聚合</span>
+              <span class="node-meta">政企/IDC/科研波谷余量 · 4–5折拿卡</span>
+            </button>
+            <button class="chain-node" data-node="supply_investor" type="button">
+              <span class="node-kicker">供给 B · 联合共建</span>
+              <span class="node-title">1,000–2,000万投资人机房代运营</span>
+              <span class="node-meta">资金方购卡承折旧 · 运营方托管分润</span>
+            </button>
+          </div>
+
+          <div class="chain-arrow-col" aria-hidden="true">
+            <svg viewBox="0 0 48 160" class="flow-svg">
+              <defs>
+                <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="currentColor"></path>
+                </marker>
+              </defs>
+              <path d="M4,42 C22,42 24,42 42,42" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arrowHead)"/>
+              <path d="M4,118 C22,118 24,118 42,118" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arrowHead)"/>
+              <path d="M4,42 C22,42 22,118 42,118" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none" opacity="0.55"/>
+              <path d="M4,118 C22,118 22,42 42,42" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none" opacity="0.55"/>
+            </svg>
+          </div>
+
+          <!-- Column 2: Tech Moat -->
+          <div class="chain-col">
+            <div class="chain-col-title">软件与技术层 · 毛利核心壁垒</div>
+            <button class="chain-node node-tech" data-node="tech_scheduler" type="button">
+              <span class="node-kicker">引擎 1 · 提利用率</span>
+              <span class="node-title">分布式弹性算力调度软件</span>
+              <span class="node-meta">跨域池化 · 潮汐错峰 · 秒级扩缩容</span>
+            </button>
+            <button class="chain-node node-tech-emerald" data-node="tech_accel" type="button">
+              <span class="node-kicker">引擎 2 · 提产出倍率</span>
+              <span class="node-title">开源大模型 + 自研推理加速栈</span>
+              <span class="node-meta">PD分离 · 量化 · KV缓存 · 2x–3x 吞吐</span>
+            </button>
+          </div>
+
+          <div class="chain-arrow-col" aria-hidden="true">
+            <svg viewBox="0 0 48 160" class="flow-svg">
+              <path d="M4,42 C22,42 24,28 42,28" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arrowHead)"/>
+              <path d="M4,118 C22,118 24,80 42,80" stroke="currentColor" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+              <path d="M4,118 C22,118 24,134 42,134" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrowHead)"/>
+            </svg>
+          </div>
+
+          <!-- Column 3: Demand -->
+          <div class="chain-col">
+            <div class="chain-col-title">需求侧 · 变现与差价出口</div>
+            <button class="chain-node node-demand" data-node="demand_enterprise" type="button">
+              <span class="node-kicker">变现 A · 卡时/容器</span>
+              <span class="node-title">卖给需算力企业（弹性GPU）</span>
+              <span class="node-meta">按量计费 · 削峰填谷 · 现金流稳健</span>
+            </button>
+            <button class="chain-node node-demand-highlight" data-node="demand_vendor" type="button">
+              <span class="node-kicker">变现 B · 批发 Token</span>
+              <span class="node-title">卖给头部模型厂商（波峰/差价）</span>
+              <span class="node-meta">基座厂商转售 B/C 端 · 共享加速溢价</span>
+            </button>
+            <button class="chain-node node-demand" data-node="demand_maas" type="button">
+              <span class="node-kicker">变现 C · 直连 API</span>
+              <span class="node-title">直面中小 B / 开发者 MaaS</span>
+              <span class="node-meta">名义高毛利 · 需权衡获客与留存成本</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧详情面板 -->
+        <aside class="chain-inspector" id="chainInspector" aria-live="polite">
+          <!-- JS 动态渲染 -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 2: 四大算力运营方向毛利拆析 -->
+    <section id="directions" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">02</span>
+          <h2>四大算力运营方向横向对比与毛利结构</h2>
+        </div>
+        <p class="section-desc">对比同一底层算力在不同商业包装下的毛利率上限、资本开支强度与护城河差异。</p>
+      </div>
+
+      <div class="directions-grid" id="directionsGrid">
+        <!-- JS 动态渲染 -->
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>运营方向</th>
+              <th>算力供给方式</th>
+              <th>计费与结算机制</th>
+              <th>总额法毛利率</th>
+              <th>净额法毛利率</th>
+              <th>核心毛利放大杠杆</th>
+              <th>头号毛利杀手</th>
+            </tr>
+          </thead>
+          <tbody id="directionsTableBody">
+            <!-- JS 动态渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: 供给侧双轨财务账本（闲时聚合 vs 1000-2000万投资人共建） -->
+    <section id="supply-dual" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">03</span>
+          <h2>供给侧双轨拆解：闲时聚合 vs 1–2千万投资人共建代运营</h2>
+        </div>
+        <p class="section-desc">拆透 1,500 万元典型投资人机房的 CAPEX/OPEX 与“资金方 vs 运营方”两本账，揭示代运营的飞轮与暗礁。</p>
+      </div>
+
+      <div class="dual-grid">
+        <!-- Left: 闲时算力聚合 -->
+        <article class="panel">
+          <div class="panel-header">
+            <span class="pill pill-cyan">供给轨 A · 资产极轻</span>
+            <h3>多企业机房闲时算力聚合</h3>
+          </div>
+          <p class="panel-intro">
+            将政企智算中心、IDC 未售余量、科研院所夜间/寒暑假算力及分散集群通过轻量化调度 Agent 统一并网，把原本“零产出空转”的闲置卡变为可变现供给。
+          </p>
+          <div class="metric-list">
+            <div class="metric-row">
+              <span>算力边际采购价</span>
+              <strong>市场长租价的 35% – 55%（略高于边际电费）</strong>
+            </div>
+            <div class="metric-row">
+              <span>CapEx 与折旧风险</span>
+              <strong class="text-emerald">近乎为零（硬件折旧归原资产方）</strong>
+            </div>
+            <div class="metric-row">
+              <span>最佳匹配场景</span>
+              <strong>波峰溢出推理、离线批处理、AIGC 渲染、无状态 Token 生产</strong>
+            </div>
+            <div class="metric-row">
+              <span>结构性毛利损耗</span>
+              <strong class="text-amber">冷启动空转 + 跨机房带宽 + 抢占重试（合计扣减 5%–8% 毛利）</strong>
+            </div>
+          </div>
+          <div class="insight-box">
+            <strong>毛利本质：</strong>赚取的是<strong>“时间碎片与信息不对称套利”</strong>。由于单点随时可能被原主收回，必须依靠调度软件的跨节点容灾与秒级漂移来掩盖底层不稳定，才能卖出接近标准云的价格。
+          </div>
+        </article>
+
+        <!-- Right: 1000-2000万投资人共建代运营 -->
+        <article class="panel">
+          <div class="panel-header">
+            <span class="pill pill-violet">供给轨 B · 1,000–2,000万资金杠杆</span>
+            <h3>中小投资人共建机房 · 全托管代运营</h3>
+          </div>
+          <p class="panel-intro">
+            为什么恰好锁定 <strong>1,000万–2,000万元</strong> 投资人？该体量刚好够搭建一个<strong>独立成型的推理节点</strong>（如 8–16 台 H20 8卡 = 64–128卡，或 40–80 台消费推理卡），既具备 IB/RoCE 组网与满血大模型部署门槛，又无需走大型国企/银行漫长审批流程，募资扩张极快。
+          </p>
+
+          <div class="capex-breakdown">
+            <div class="capex-title">典型 1,500 万元投资人节点资金拆解（以 H20 8卡为例）</div>
+            <div class="stacked-bar" aria-label="1500万资金分配条">
+              <div class="seg seg-hw" style="width: 78%;">GPU服务器 ~78%（1170万 · 约11台/88卡）</div>
+              <div class="seg seg-net" style="width: 12%;">网络存储 12%</div>
+              <div class="seg seg-op" style="width: 10%;">机房预备 10%</div>
+            </div>
+          </div>
+
+          <div class="two-ledgers">
+            <div class="ledger-box">
+              <h4>资金方（投资人）账本</h4>
+              <ul>
+                <li><strong>承担成本：</strong>1,500 万硬件折旧（36个月直线折旧≈500万/年）+ 机柜电费（约 45–65万/年）。</li>
+                <li><strong>收入来源：</strong>算力池净产出 65%–75% 分成。</li>
+                <li><strong>生死线：</strong>若纯靠卡时出租，需 >82% 利用率才能 3 年回本；叠加加速 Token 变现，75% 利用率即可压至 <strong>28–32 个月回本</strong>。</li>
+              </ul>
+            </div>
+            <div class="ledger-box ledger-op">
+              <h4>运营方（平台）账本</h4>
+              <ul>
+                <li><strong>承担成本：</strong>调度/加速软件摊销 + 远程运维人力 + 商务交付（无重资产折旧）。</li>
+                <li><strong>收入来源：</strong>基础托管运维费 + 25%–35% 收益分成（或超额业绩分成）。</li>
+                <li><strong>致命红线：</strong><span class="text-rose">绝不可签刚性保底回报！</span>一旦承诺保底，代运营立刻异化为高息表外融资租赁。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: 核心利润引擎 —— 向头部大模型厂商批发 Token -->
+    <section id="token-economics" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">04</span>
+          <h2>核心增量拆析：向头部大模型厂商批发 Token 的毛利经济学</h2>
+        </div>
+        <p class="section-desc">拆解“开源模型 + 自研推理加速 → 批发给头部模型厂商（转售 B/C 端）”的双重商业动机与毛利剪刀差。</p>
+      </div>
+
+      <div class="token-grid">
+        <!-- 两大商业动机 -->
+        <div class="panel">
+          <h3>为什么头部模型厂商愿意向第三方采购 Token？</h3>
+          <div class="motive-cards">
+            <div class="motive-card">
+              <div class="motive-num">动机 01</div>
+              <h4>波峰兜底（Peak Shaving / 削峰填谷）</h4>
+              <p>
+                C 端对话与 B 端办公 AI 存在剧烈潮汐特征：工作日白天与晚间 20:00–23:00 并发飙升，凌晨 2:00–7:00 断崖下跌，<strong>峰谷比常达 4:1 至 8:1</strong>。
+                模型厂商若按峰值自购卡，全年平均利用率不足 35%、折旧严重吞噬毛利；将波峰溢出流量外包给运营方按 Token 结算，可把<strong>固定 CapEx 转化为纯可变 OpEx</strong>。
+              </p>
+            </div>
+            <div class="motive-card">
+              <div class="motive-num">动机 02</div>
+              <h4>差价套利（Spread Arbitrage / 成本外包）</h4>
+              <p>
+                头部模型厂商拥有品牌溢价、C 端入口与 B 端企业账单关系（对外零售加权价可达 ¥8–¥18 / 百万 Token）。
+                运营方通过<strong>「廉价闲时卡 + 自研推理加速把吞吐拉高 2x–3x」</strong>，能以远低于模型厂商自建成本的批发价供货（如零售价的 40%–55%），双方共同切分由软件加速与闲时调度挤出的厚毛利。
+              </p>
+            </div>
+          </div>
+
+          <div class="waterfall-intro">
+            <h4>零售 Token 价值链切分示意（假设加权零售价 = 100%）</h4>
+            <div class="value-split-bar">
+              <div class="vs-seg vs-vendor" style="width: 46%;">
+                <span>模型厂商留存 46%</span>
+                <small>品牌/流量/渠道毛利</small>
+              </div>
+              <div class="vs-seg vs-cost" style="width: 24%;">
+                <span>底层算力+电费 24%</span>
+                <small>因加速2.2x大幅压缩</small>
+              </div>
+              <div class="vs-seg vs-ops" style="width: 6%;">
+                <span>运维 6%</span>
+                <small>带宽/调度</small>
+              </div>
+              <div class="vs-seg vs-margin" style="width: 24%;">
+                <span>运营方毛利 24%</span>
+                <small>占运营方批发收入 44.4%</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 推理加速倍率对单卡毛利的非线性撬动 -->
+        <div class="panel">
+          <h3>为什么“自研推理加速软件”是第一毛利杠杆？</h3>
+          <p class="panel-intro">
+            底层 GPU 无论跑得快慢，每小时折旧与电费都是刚性的。下图展示在同一张 H20 卡（闲时采购成本 ¥3.6/卡·时，Token 加权批发价 ¥5.0/百万Token）下，<strong>推理加速倍率</strong>如何把亏钱的“卖铁”变成暴利的“印 Token”：
+          </p>
+          <div id="accelCurveChart" class="chart-box">
+            <!-- JS 动态渲染 SVG 柱状+毛利率折线双轴图 -->
+          </div>
+          <div class="insight-box insight-emerald">
+            <strong>核心结论：</strong>在 <code>1.0x</code> 原生部署下，卖 Token 的单卡产值（¥5.4/时）甚至低于直接出租弹性卡时（¥7.5/时）；一旦自研加速栈（PD分离 + FP8量化 + KV Cache分层复用 + 投机解码）将有效吞吐推升至 <code>2.2x–2.8x</code>，单卡产值突破 ¥11.9–¥15.1/时，<strong>毛利率从 26% 跃升至 60%–71%</strong>。软件能力直接决定商业模式能否跑通。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: 交互式毛利与单位经济效益模拟器 -->
+    <section id="simulator" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">05</span>
+          <h2>交互式算力运营毛利与回本模拟器</h2>
+        </div>
+        <p class="section-desc">自由切换供给模式、变现路径、硬件选型与财务口径，实时推演运营方毛利率与投资人回本周期。</p>
+      </div>
+
+      <!-- 一键场景预设 -->
+      <div class="preset-bar" id="presetBar">
+        <!-- JS 动态渲染 -->
+      </div>
+      <div class="preset-desc" id="presetDesc"></div>
+
+      <div class="sim-layout">
+        <!-- 左侧参数控制 -->
+        <div class="sim-controls panel">
+          <div class="control-group">
+            <label class="control-label">供给模式</label>
+            <div class="seg-control" id="supplyModeGroup">
+              <button type="button" data-val="investor" class="active">1–2千万投资人代运营</button>
+              <button type="button" data-val="idle">闲时算力轻资产聚合</button>
+              <button type="button" data-val="self">对照：自购重资产</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">下游变现方向</label>
+            <div class="seg-control" id="monetizationModeGroup">
+              <button type="button" data-val="token" class="active">开源+加速 → 批发Token</button>
+              <button type="button" data-val="gpu_hour">企业弹性GPU卡时</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">财务收入确认口径</label>
+            <div class="seg-control" id="accountingGroup">
+              <button type="button" data-val="gross" class="active">总额法 (Gross GMV)</button>
+              <button type="button" data-val="net">净额法 (仅计平台留存)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="hardwareSelect">集群硬件配置</label>
+            <select id="hardwareSelect" class="select-input">
+              <option value="h20">NVIDIA H20 (8卡整机 · 110万/台)</option>
+              <option value="rtx4090">消费推理卡 4090/5090 (8卡整机 · 22万/台)</option>
+              <option value="ascend">国产算力 910B级 (8卡整机 · 95万/台)</option>
+            </select>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="investmentSlider">节点等效投资规模</label>
+                <span id="investmentVal" class="slider-val">1,500 万元</span>
+              </div>
+              <input id="investmentSlider" type="range" min="1000" max="2000" step="100" value="1500" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="utilSlider">集群综合利用率（含潮汐混部）</label>
+                <span id="utilVal" class="slider-val">78%</span>
+              </div>
+              <input id="utilSlider" type="range" min="35" max="95" step="1" value="78" />
+            </div>
+
+            <div class="slider-item" id="accelControlWrap">
+              <div class="slider-head">
+                <label for="accelSlider">自研推理加速吞吐倍率</label>
+                <span id="accelVal" class="slider-val">2.2x</span>
+              </div>
+              <input id="accelSlider" type="range" min="1.0" max="3.2" step="0.1" value="2.2" />
+            </div>
+
+            <div class="slider-item" id="tokenPriceWrap">
+              <div class="slider-head">
+                <label for="tokenPriceSlider">Token 加权批发均价（含输入输出）</label>
+                <span id="tokenPriceVal" class="slider-val">¥5.2 / 百万</span>
+              </div>
+              <input id="tokenPriceSlider" type="range" min="2.0" max="10.0" step="0.2" value="5.2" />
+            </div>
+
+            <div class="slider-item hidden" id="cardDiscountWrap">
+              <div class="slider-head">
+                <label for="cardDiscountSlider">弹性卡时售价系数（相对市场基准）</label>
+                <span id="cardDiscountVal" class="slider-val">95%</span>
+              </div>
+              <input id="cardDiscountSlider" type="range" min="65" max="125" step="1" value="95" />
+            </div>
+
+            <div class="slider-item" id="operatorShareWrap">
+              <div class="slider-head">
+                <label for="operatorShareSlider">运营方收益分成比例（代运营）</label>
+                <span id="operatorShareVal" class="slider-val">30%</span>
+              </div>
+              <input id="operatorShareSlider" type="range" min="15" max="45" step="1" value="30" />
+            </div>
+
+            <div class="slider-item hidden" id="idleBuyWrap">
+              <div class="slider-head">
+                <label for="idleBuySlider">闲时算力采购价（占市场价比例）</label>
+                <span id="idleBuyVal" class="slider-val">48%</span>
+              </div>
+              <input id="idleBuySlider" type="range" min="30" max="75" step="1" value="48" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="elecSlider">机房综合电价（西部绿电 ~ 东部商电）</label>
+                <span id="elecVal" class="slider-val">¥0.52 / 度</span>
+              </div>
+              <input id="elecSlider" type="range" min="0.38" max="0.95" step="0.02" value="0.52" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧实时测算结果 -->
+        <div class="sim-results">
+          <!-- 顶部4大KPI -->
+          <div class="sim-kpi-row">
+            <div class="sim-kpi primary">
+              <div class="sim-kpi-label">运营方综合毛利率</div>
+              <div class="sim-kpi-value" id="resGrossMargin">--%</div>
+              <div class="sim-kpi-sub" id="resAccountingNote">总额法口径</div>
+            </div>
+            <div class="sim-kpi">
+              <div class="sim-kpi-label">运营方年毛利额</div>
+              <div class="sim-kpi-value" id="resGrossProfit">-- 万</div>
+              <div class="sim-kpi-sub" id="resRevenueNote">年确认营收 -- 万</div>
+            </div>
+            <div class="sim-kpi">
+              <div class="sim-kpi-label">单卡每小时等效产出</div>
+              <div class="sim-kpi-value" id="resYieldPerCard">-- 元</div>
+              <div class="sim-kpi-sub" id="resCardCompare">基准卡时价 -- 元</div>
+            </div>
+            <div class="sim-kpi">
+              <div class="sim-kpi-label" id="resInvestorLabel">投资人静态回本周期</div>
+              <div class="sim-kpi-value" id="resPayback">-- 月</div>
+              <div class="sim-kpi-sub" id="resInvestorCash">年净现金流 -- 万</div>
+            </div>
+          </div>
+
+          <!-- 财务瀑布图 & 规模详情 -->
+          <div class="panel sim-chart-panel">
+            <div class="panel-head-inline">
+              <h3>年度收入与成本拆解（毛利桥瀑布图 · 万元/年）</h3>
+              <span class="cluster-badge" id="resClusterScale">-- 台 / -- 卡</span>
+            </div>
+            <div id="waterfallChart" class="chart-box"></div>
+          </div>
+
+          <!-- 敏感性热力图：利用率 × 推理加速倍率 -->
+          <div class="panel sim-chart-panel">
+            <div class="panel-head-inline">
+              <h3>毛利率敏感性矩阵（利用率 × 推理加速倍率）</h3>
+              <span class="mini-note">当前其他参数固定 · 绿色代表健康毛利区（≥35%）</span>
+            </div>
+            <div id="heatmapContainer" class="heatmap-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: 八大核心变量敏感性与风控清单 -->
+    <section id="sensitivity" class="section">
+      <div class="section-header">
+        <div>
+          <span class="section-num">06</span>
+          <h2>影响毛利率的八大核心变量与经营风控清单</h2>
+        </div>
+        <p class="section-desc">以 42% 综合毛利率为基准，量化各经营变量对毛利率（百分点 pct）的正负向弹性与实操对策。</p>
+      </div>
+
+      <div class="risk-layout">
+        <div class="panel">
+          <h3>毛利率敏感性龙卷风图（Δ 百分点 pct）</h3>
+          <div id="tornadoChart" class="tornado-box">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+
+        <div class="panel playbook-panel">
+          <h3>算力运营方稳住 40%+ 毛利的核心打法（Playbook）</h3>
+          <ol class="playbook-list">
+            <li>
+              <strong>死守“非保底”分润底线，拒绝表外刚性兑付</strong>
+              <p>面对 1,000–2,000 万级投资人，采用“纯收益分成 + 透明账本 + 超额台阶激励”，绝不签署固定年化保底协议，避免行业低谷期将轻资产平台拖入流动性危机。</p>
+            </li>
+            <li>
+              <strong>把“推理加速”而非“倒卖卡时”作为核心定价锚</strong>
+              <p>持续迭代 FP8/INT4 量化、PD 分离、跨请求 KV Cache 复用与异构路由，将有效吞吐维持在开源默认框架的 1.8x–2.5x 以上，用技术代差对冲每年 50%+ 的 Token 零售价通缩。</p>
+            </li>
+            <li>
+              <strong>昼夜混部与双向削峰，拉平 24 小时利用率曲线</strong>
+              <p>白天高峰时段高价承接头部模型厂商 C/B 端波峰 Token；夜间低谷时段自动切换为离线批处理、合成数据生成、微调或海外时区 API 流量，将集群日均利用率稳定在 75%+。</p>
+            </li>
+            <li>
+              <strong>冷热分层：代运营集群扛 SLA，闲时算力池扛弹性波峰</strong>
+              <p>用投资人共建的稳定机房承接大客户长约与低延迟核心流量，用低成本企业闲时算力吸收突发尖峰（Bursting），既满足模型厂商苛刻的 TTFT/SLA，又最大化拉低综合算力成本。</p>
+            </li>
+            <li>
+              <strong>警惕单一模型大厂依赖，拓展多元 B 端与垂类 Agent 出口</strong>
+              <p>头部模型厂商具备极强议价权与自建集群替代能力，需同步沉淀垂直行业 AI 应用商与长尾 Agent 客户，形成“大厂保基本盘利用 + 中小 B 提毛利上限”的组合结构。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>AI 算力运营商业模式与毛利拆析 · 内部匿名研究看板</span>
+      <span>测算模型基于 2025–2026 中国 AI 算力与大模型推理市场公开参数校准，仅供商业研究参考</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
