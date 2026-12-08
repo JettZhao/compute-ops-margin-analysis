@@ -1393,6 +1393,9 @@
   ["4–5折拿闲时卡", "4–5折拿卡", "4–5 折低价拿闲时卡"].forEach((alias) => {
     GLOSSARY_TERMS[alias] = GLOSSARY_TERMS["4–5 折拿闲时卡"];
   });
+  ["平台运维带宽", "运维网关带宽", "运维公网带宽", "公网运维带宽", "平台运维与公网带宽"].forEach((alias) => {
+    GLOSSARY_TERMS[alias] = GLOSSARY_TERMS["推理运维带宽"];
+  });
 
   const glossaryKeys = Object.keys(GLOSSARY_TERMS).sort((a, b) => b.length - a.length);
   const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

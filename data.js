@@ -1,6 +1,24 @@
 // 匿名化行业基准数据与测算参数配置（2025-2026中国AI算力市场参考口径）
 
 const GLOSSARY_TERMS = {
+  "推理运维带宽": {
+    full: "Platform Egress Bandwidth & Inference SRE Ops（南北向公网/专线与平台运维）",
+    cat: "运营方承担 OpEx",
+    wide: true,
+    def: "这里指<strong>“南北向公网/跨区业务带宽 + 平台推理 SRE 人力”</strong>（按月持续付费的 OpEx，非机房内网 IB 硬件）：<br>① 运营方统一 API 网关的多线 BGP 公网带宽与跨机房调度专线费；<br>② 从平台中心仓向各机房分发百 GB 模型权重/镜像的流量费；<br>③ 平台推理加速引擎运维与监控人力。<br>因属于平台跨多机房共用的全局交付成本，无法归属单一机房固定资产，故由<strong>运营方从分成收入中承担</strong>（机柜自带的基础百兆宽带则随托管费归机房/资方）。"
+  },
+  "出口带宽": {
+    full: "North-South Public / BGP Egress Bandwidth（南北向公网出向带宽）",
+    cat: "运营方承担 OpEx",
+    wide: true,
+    def: "指机房或平台 API 网关对外连接互联网客户（模型厂商/开发者）的运营商公网流量带宽（按月/按流量计费 OpEx），区别于机房内部连显卡的 IB 内网硬件。"
+  },
+  "运维带宽": {
+    full: "Platform Egress Bandwidth & SRE Ops（南北向业务带宽与平台运维）",
+    cat: "运营方承担 OpEx",
+    wide: true,
+    def: "指平台统一 API 网关公网/BGP 流量费、跨机房专线与权重分发流量费，加上远程 SRE 运维分摊（属持续性 OpEx，由运营方承担；不同于资方一次性购买的机房内网 IB 交换机硬件）。"
+  },
   "边际电费": {
     full: "Marginal Electricity Cost（闲时接单增量电费底线）",
     cat: "供给侧定价底线",
@@ -254,9 +272,10 @@ const GLOSSARY_TERMS = {
     def: "H20 / H100 搭载的数据中心级高带宽显存（H20 单卡 96GB、3.6 TB/s），远高于消费卡 GDDR6X 的 1 TB/s。"
   },
   "IB": {
-    full: "InfiniBand（无限带宽高速互联网络）",
-    cat: "集群网络",
-    def: "超低延迟、400G/800G 高吞吐的数据中心互联网络，是多机多卡分布式推理与大模型训练的核心通信底座。"
+    full: "InfiniBand（机房内部服务器间超高速互联硬件 · 非公网宽带）",
+    cat: "资方承担硬件 CapEx",
+    wide: true,
+    def: "<strong>注意：IB 不是上互联网的“上下行公网带宽”！</strong><br>它是机房内部把多台 GPU 服务器拼成一台“超级计算机”的<strong>内网物理硬件（400G/800G IB 网卡、IB 交换机与光模块，属东西向算力互联）</strong>，用于多机并行跑 671B 大模型或 PD 分离时秒传海量张量。<br><strong>为何归资方承担：</strong>IB 网卡插在服务器内、交换机装在机柜顶，是点亮智算集群不可分割的<strong>一次性固定资产（CapEx，占总投资约 10%–12%）</strong>，产权随服务器一并归投资人所有。"
   },
   "RDMA": {
     full: "Remote Direct Memory Access（远程直接内存访问）",
