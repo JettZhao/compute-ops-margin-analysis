@@ -165,7 +165,7 @@
 
       barsSvg += `
         <rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${barH}" rx="5" fill="${p.mult >= 2.0 ? "#10b981" : "#38bdf8"}" opacity="0.82"/>
-        <text x="${cx}" y="${by - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${textCol}">¥${p.rev}</text>
+        <text x="${cx}" y="${Math.min(padT + plotH - 6, by + 16)}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">¥${p.rev}</text>
         <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${mutedCol}">${p.mult.toFixed(1)}x</text>
       `;
 

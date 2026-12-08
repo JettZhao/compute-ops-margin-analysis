@@ -111,7 +111,7 @@ const BENCHMARK_DATA = {
       name: "1–2千万投资人共建机房代运营",
       supply: "资金方出资购卡建集群，运营方托管变现",
       billing: "基础代运维费 + 算力净收益分成（20%–35%）",
-      grossMarginGross: "30% – 45%（全流水口径）",
+      grossMarginGross: "30% – 45%",
       grossMarginNet: "55% – 72%（管理费+分润口径）",
       capexIntensity: "轻资产扩张（风险转嫁表外）",
       keyLever: "高利用率兑现投资人 24–30 月回本预期、形成飞轮滚动募卡",
