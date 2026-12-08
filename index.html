@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 算力运营服务商业模式与毛利拆析 | 行业深度研究</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-tornado" />
+  <link rel="stylesheet" href="styles.css?v=20261208-mece3x3" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -16,7 +16,7 @@
       </div>
       <nav class="nav-links" aria-label="页面导航">
         <a href="#chain">商业闭环</a>
-        <a href="#directions">3×2商业组合</a>
+        <a href="#directions">3×3商业组合</a>
         <a href="#supply-dual">双轨供给账本</a>
         <a href="#token-economics">模型厂商Token套利</a>
         <a href="#simulator">毛利模拟器</a>
@@ -44,7 +44,7 @@
         <strong>企业弹性卡时</strong> 与 <strong>头部大模型厂商 Token 批发（波峰兜底 / 价差套利）</strong> 之间重构毛利天花板。
       </p>
 
-      <!-- 核心毛利基准矩阵（严格 MECE 3×2：供给来源 × 变现路径，每格均可点击展开公式与参数溯源） -->
+      <!-- 核心毛利基准矩阵（严格 MECE 3×3：3类供给来源 × 3类变现路径，9格全部可点击展开公式与参数溯源） -->
       <div class="hero-mece-matrix" id="heroKpiGrid">
         <div class="mece-corner">算力供给来源 \ 变现路径</div>
         <div class="mece-col-head">
@@ -52,8 +52,12 @@
           <span>靠调度软件赚弹性与潮汐差价</span>
         </div>
         <div class="mece-col-head">
-          <strong>2. 开源加速 → 模型厂商批发 Token</strong>
-          <span>靠推理加速倍率把卡时转为高产值 Token</span>
+          <strong>2. 头部模型厂商批发 Token</strong>
+          <span>大B波峰兜底/套利 · 零CAC高利用</span>
+        </div>
+        <div class="mece-col-head">
+          <strong>3. 直面中小 B / 开发者 MaaS</strong>
+          <span>零售高单价 · 需权衡CAC与长尾空转</span>
         </div>
 
         <!-- Row A -->
@@ -74,12 +78,12 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>轻资产调度型 · 潮汐复用</span>
+            <span>轻资产调度 · 潮汐复用</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
         <button class="kpi-card kpi-clickable highlight-card" type="button" data-kpi="idle__token">
-          <div class="kpi-label"><span class="kpi-code-chip chip-emerald">A2</span> 闲时聚合 → 加速批发 Token</div>
+          <div class="kpi-label"><span class="kpi-code-chip chip-emerald">A2</span> 闲时聚合 → 批发 Token</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -91,7 +95,24 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>极致套利 · 毛利天花板</span>
+            <span>大B极致套利 · 零CAC</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="idle__maas">
+          <div class="kpi-label"><span class="kpi-code-chip chip-amber">A3</span> 闲时聚合 → 中小B MaaS</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num amber">48% – 66%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-net">净额法</span>
+              <span class="kpi-num-sub amber">74% – 86%</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>名义最高 · 需扣赠金CAC</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
@@ -102,7 +123,7 @@
           <span>H200/H20/昇腾/4090 · 表外折旧</span>
         </div>
         <button class="kpi-card kpi-clickable" type="button" data-kpi="investor__gpu_hour">
-          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B1</span> 投资人代运营 → 弹性卡时</div>
+          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B1</span> 代运营 → 弹性卡时</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -114,12 +135,12 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>纯卡时产值受限 · 资金方回本慢</span>
+            <span>产值受限 · 回本较慢</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
         <button class="kpi-card kpi-clickable" type="button" data-kpi="investor__token">
-          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B2</span> 投资人代运营 → 加速批发 Token</div>
+          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B2</span> 代运营 → 批发 Token</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -131,7 +152,24 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>规模主力飞轮 · 资金方 ~32 月回本</span>
+            <span>规模飞轮 · ~32月回本</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="investor__maas">
+          <div class="kpi-label"><span class="kpi-code-chip chip-violet">B3</span> 代运营 → 中小B MaaS</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num violet">22% – 36%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-net">净额法</span>
+              <span class="kpi-num-sub violet">62% – 78%</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>去大厂依赖 · 哑铃混部</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
@@ -154,12 +192,12 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>传统包租公对照线 · 易陷价格战</span>
+            <span>传统包租公基准线</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
         <button class="kpi-card kpi-clickable" type="button" data-kpi="self__token">
-          <div class="kpi-label"><span class="kpi-code-chip">C2</span> 自购重资产 → 加速批发 Token</div>
+          <div class="kpi-label"><span class="kpi-code-chip">C2</span> 自购重资产 → 批发 Token</div>
           <div class="kpi-dual">
             <div class="kpi-dual-row">
               <span class="kpi-basis-tag tag-gross">总额法</span>
@@ -171,7 +209,24 @@
             </div>
           </div>
           <div class="kpi-sub">
-            <span>自建 Token 工厂 · 靠加速突破折旧</span>
+            <span>自建 Token 工厂对照</span>
+            <span class="kpi-click-hint">查公式与溯源 ▾</span>
+          </div>
+        </button>
+        <button class="kpi-card kpi-clickable" type="button" data-kpi="self__maas">
+          <div class="kpi-label"><span class="kpi-code-chip">C3</span> 自购重资产 → 中小B MaaS</div>
+          <div class="kpi-dual">
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-gross">总额法</span>
+              <span class="kpi-num cyan">40% – 58%</span>
+            </div>
+            <div class="kpi-dual-row">
+              <span class="kpi-basis-tag tag-na">净额法</span>
+              <span class="kpi-num-sub muted">不适用（自持）</span>
+            </div>
+          </div>
+          <div class="kpi-sub">
+            <span>云大厂公有 MaaS 对照</span>
             <span class="kpi-click-hint">查公式与溯源 ▾</span>
           </div>
         </button>
@@ -304,14 +359,14 @@
       </div>
     </section>
 
-    <!-- Section 2: MECE 3×2 商业组合毛利拆析（与 Section 05 模拟器严格对齐） -->
+    <!-- Section 2: MECE 3×3 商业组合毛利拆析（与 Hero 及 Section 05 模拟器严格对齐） -->
     <section id="directions" class="section">
       <div class="section-header">
         <div>
           <span class="section-num">02</span>
-          <h2>MECE 3×2 商业组合横向对比与毛利结构</h2>
+          <h2>MECE 3×3 九大商业组合横向对比与毛利结构</h2>
         </div>
-        <p class="section-desc">按「算力供给来源（3类）× 下游变现路径（2类）」拆解为 A1–C2 六种互斥且穷尽的完整组合（与下方模拟器一一对应），避免把供给模式和变现模式混为一谈。</p>
+        <p class="section-desc">按「算力供给来源（3类）× 下游变现路径（3类：弹性卡时 / 大厂批发Token / 直面中小B MaaS）」拆解为 A1–C3 九种互斥且穷尽的完整组合，彻底补齐直面中小 B 的 MaaS 变现通道。</p>
       </div>
 
       <div class="dir-matrix-grid" id="directionsGrid">
@@ -522,12 +577,12 @@
         <p class="section-desc">自由切换供给模式、变现路径、硬件选型与财务口径，实时推演运营方毛利率与投资人回本周期。</p>
       </div>
 
-      <!-- MECE 3×2 商业模式场景矩阵 + 独立市场工况开关 -->
+      <!-- MECE 3×3 商业模式场景矩阵 + 独立市场工况开关 -->
       <div class="mece-matrix-panel panel">
         <div class="mece-header">
           <div>
-            <h3 style="margin:0 0 3px;font-size:15.5px;">MECE 场景矩阵（供给模式 3 类 × 变现路径 2 类 = 6 种完整商业组合）</h3>
-            <div class="mini-note">相互独立、完全穷尽：先在下方 3×2 矩阵选中一种商业组合，再按需叠加右侧「市场压力工况」测试抗压底线</div>
+            <h3 style="margin:0 0 3px;font-size:15.5px;">MECE 场景矩阵（供给模式 3 类 × 变现路径 3 类 = 9 种完整商业组合）</h3>
+            <div class="mini-note">含「直面中小 B / 开发者 MaaS（A3/B3/C3）」：先选组合，再按需叠加右侧「市场压力工况」测试抗压底线</div>
           </div>
           <div class="regime-switch-wrap">
             <span class="regime-label">叠加市场工况：</span>
@@ -558,8 +613,9 @@
           <div class="control-group">
             <label class="control-label">下游变现方向</label>
             <div class="seg-control" id="monetizationModeGroup">
-              <button type="button" data-val="token" class="active">开源+加速 → 批发Token</button>
-              <button type="button" data-val="gpu_hour">企业弹性GPU卡时</button>
+              <button type="button" data-val="token" class="active">大厂批发Token</button>
+              <button type="button" data-val="maas">中小B MaaS</button>
+              <button type="button" data-val="gpu_hour">企业弹性卡时</button>
             </div>
           </div>
 
@@ -609,10 +665,26 @@
 
             <div class="slider-item" id="tokenPriceWrap">
               <div class="slider-head">
-                <label for="tokenPriceSlider">Token 加权批发均价（含输入输出）</label>
-                <span id="tokenPriceVal" class="slider-val">¥5.2 / 百万</span>
+                <label for="tokenPriceSlider">大厂 Token 加权批发均价</label>
+                <span id="tokenPriceVal" class="slider-val">¥5.8 / 百万</span>
               </div>
-              <input id="tokenPriceSlider" type="range" min="2.0" max="10.0" step="0.2" value="5.2" />
+              <input id="tokenPriceSlider" type="range" min="2.0" max="10.0" step="0.2" value="5.8" />
+            </div>
+
+            <div class="slider-item hidden" id="maasPriceWrap">
+              <div class="slider-head">
+                <label for="maasPriceSlider">中小B MaaS API 加权零售均价</label>
+                <span id="maasPriceVal" class="slider-val">¥7.2 / 百万</span>
+              </div>
+              <input id="maasPriceSlider" type="range" min="3.0" max="14.0" step="0.2" value="7.2" />
+            </div>
+
+            <div class="slider-item hidden" id="maasCacWrap">
+              <div class="slider-head">
+                <label for="maasCacSlider">MaaS 获客赠金与渠道返点占比</label>
+                <span id="maasCacVal" class="slider-val">12%</span>
+              </div>
+              <input id="maasCacSlider" type="range" min="0" max="25" step="1" value="12" />
             </div>
 
             <div class="slider-item hidden" id="cardDiscountWrap">
@@ -758,7 +830,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208-tornado"></script>
-  <script src="app.js?v=20261208-tornado"></script>
+  <script src="data.js?v=20261208-mece3x3"></script>
+  <script src="app.js?v=20261208-mece3x3"></script>
 </body>
 </html>

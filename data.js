@@ -121,6 +121,63 @@ const BENCHMARK_DATA = {
         }
       ]
     },
+    idle__maas: {
+      id: "idle__maas",
+      code: "A3",
+      title: "A3 · 多机房闲时聚合 → 直面中小 B / 开发者 MaaS",
+      grossRange: "48% – 66%",
+      netRange: "74% – 86%",
+      unitBase: "测算基准：单张闲时聚合 H20 卡跑开源大模型 + 2.0x 加速，直接向中小 B / Agent 开发者零售 API（每小时口径）",
+      grossFormula: "总额法毛利率 = (单卡MaaS产值 ¥15.55 − 有效拿卡成本 ¥3.87 − 运维公网带宽 ¥2.33) ÷ ¥15.55 = 60.1%（扣 12% 获客赠金后净贡献 ~48%）",
+      netFormula: "净额法毛利率 = (平台加速与零售留存 ¥11.68 − 运维公网带宽 ¥2.33) ÷ ¥11.68 = 80.1%（区间 74%–86%）",
+      caveat: "警惕“高毛利、低净利”陷阱：零售均价（¥7.2/百万）虽比大厂批发高 44%，但长尾模型显存空转率高、免费体验金与开发者获客（CAC）往往吃掉 10%–18% 营收，必须核对扣完营销后的净贡献毛利。",
+      params: [
+        {
+          name: "第三方开源 MaaS 平台公开零售价",
+          value: "加权约 ¥7.2/百万Token（官方价 7–8 折）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "参考硅基流动、DeepSeek、智谱 BigModel、Kimi 公开 API 零售价目表，第三方聚合 MaaS 通常以官方标准价 70%–85% 切入抢占开发者。",
+          sourceRefs: [
+            { label: "DeepSeek 官方 API 定价文档", url: "https://api-docs.deepseek.com/quick_start/pricing" },
+            { label: "智谱 AI BigModel 开放平台计费标准", url: "https://open.bigmodel.cn/pricing" },
+            { label: "硅基流动等第三方开源 MaaS 平台公开价目", url: "https://siliconflow.cn/" }
+          ]
+        },
+        {
+          name: "H20 单卡原生吞吐基准",
+          value: "300 tok/s/卡（输入输出加权）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "参考 DeepSeek 开源周公开吞吐与 SGLang/vLLM 官方 H20 FP8 压测基准。",
+          sourceRefs: [
+            { label: "DeepSeek 官方推理账单披露 (GitHub)", url: "https://github.com/deepseek-ai/open-infra-index" },
+            { label: "SGLang 官方 Benchmark (GitHub)", url: "https://github.com/sgl-project/sglang" }
+          ]
+        },
+        {
+          name: "流式公网带宽、API网关与长尾工单运维",
+          value: "¥2.33/卡·时（占流水 ~15%）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "零散中小 B 公网直连带宽成本 + 7×24 开发者工单与监控支持，高于大厂专线批发（~11%）"
+        },
+        {
+          name: "开发者获客（CAC）与免费体验金折让",
+          value: "占流水 10%–18%（经营费用侧）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "开发者社区拉新、注册送 Token 额度及代理渠道返点，虽计入销售费用/收入抵减但直接决定真实净利"
+        },
+        {
+          name: "长尾模型 Serverless 秒级唤醒 + 2.0x 加速",
+          value: "有效利用率 ≥66% + 加速 ≥2.0x",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "开发者生态要求支持 30+ 开源模型，必须靠 Serverless 休眠唤醒消灭僵尸常驻显存，否则低利用会吃光高单价红利"
+        }
+      ]
+    },
     investor__gpu_hour: {
       id: "investor__gpu_hour",
       code: "B1",
@@ -235,6 +292,54 @@ const BENCHMARK_DATA = {
           tagType: "target",
           tagLabel: "需努力做到",
           source: "若 1,500 万小机房需派驻 2 名专职运维（年薪 ¥50万+），平台分成毛利将被直接吃掉 20pct"
+        }
+      ]
+    },
+    investor__maas: {
+      id: "investor__maas",
+      code: "B3",
+      title: "B3 · 1–2千万投资人代运营 → 直面中小 B / 开发者 MaaS",
+      grossRange: "22% – 36%",
+      netRange: "62% – 78%",
+      unitBase: "测算基准：投资人出资 ¥1,500万（11台 H20 / 88卡），直面中小 B 零售 API 年流水 ¥820万（单价高但利用率 65%），平台分润 32%",
+      grossFormula: "总额法毛利率 = (年MaaS流水 820万 − 资金方68%分成 557.6万 − 平台运维与公网带宽 65.6万) ÷ 820万 = 24.0%",
+      netFormula: "净额法毛利率 = (平台分成收入 262.4万 − 平台运维与公网带宽 65.6万) ÷ 262.4万 = 75.0%（含长尾售后与赠金抵减 62%–78%）",
+      caveat: "与 B2 的权衡：B3 摆脱了单一模型大厂买方垄断，单价更高；但因中小 B 流量分散、长尾模型占用显存导致利用率低于 B2，需要更强的开发者生态与“哑铃策略（大厂托底+中小B提毛利）”混部。",
+      params: [
+        {
+          name: "1,500万投资节点多元卡型配置",
+          value: "H20约11台 · H200约4–5台 · 昇腾910B约8台",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "同 B2，按 76%–78% 硬件采购占比与公开渠道整机价格测算。",
+          sourceRefs: [
+            { label: "财联社 / 36氪 · H20 & H200 & 昇腾整机渠道报价", url: "https://www.cls.cn/" }
+          ]
+        },
+        {
+          name: "面向中小 B / 开发者公开 API 零售价",
+          value: "加权 ¥7.2/百万Token（高于大厂批发）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "对标主流开源大模型官方及第三方 MaaS 平台公开定价（7–8 折切入中小 B 客户）。",
+          sourceRefs: [
+            { label: "DeepSeek 官方 API 定价文档", url: "https://api-docs.deepseek.com/quick_start/pricing" },
+            { label: "智谱 AI BigModel 开放平台计费标准", url: "https://open.bigmodel.cn/pricing" }
+          ]
+        },
+        {
+          name: "代运营分成比例与公网/工单成本",
+          value: "平台分成 32% · 运维公网占流水 8%",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "平台自建开发者品牌与渠道获客，分成通常比大厂代运营高 2–5pct，但需承担更高公网带宽与工单运维"
+        },
+        {
+          name: "长尾模型利用率与获客留存效率",
+          value: "综合利用率 ≥65% · 赠金控在 ≤10%",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "需靠高频 AI Agent / 垂直 SaaS 客户形成复购，让资金方维持 ~35 个月内回本"
         }
       ]
     },
@@ -356,6 +461,54 @@ const BENCHMARK_DATA = {
           source: "单台年产值 ¥62.3万 = 52,476卡时 × ¥11.88/卡·时；若无加速（1.0x）年产值仅 ¥28.3万，连折旧都覆盖不了"
         }
       ]
+    },
+    self__maas: {
+      id: "self__maas",
+      code: "C3",
+      title: "C3 · 对照组：自购重资产 → 直面中小 B / 开发者 MaaS",
+      grossRange: "40% – 58%",
+      netRange: "不适用（自持硬件）",
+      unitBase: "测算基准：单台自购 H20 8卡整机（落地价 ¥125万，5年折旧），2.0x 加速直供中小 B MaaS，利用率 65%（年度口径）",
+      grossFormula: "总额法毛利率 = (年MaaS产值 68.0万 − 年硬件折旧 25.0万 − 电费机柜 4.6万 − 公网运维带宽 6.8万) ÷ 68.0万 = 46.5%",
+      netFormula: "净额法：不适用（自持固定资产，全额确认 MaaS 零售收入与表内折旧）",
+      caveat: "模式特征：典型大厂公有云 MaaS 或重资产头部推理云打法——毛利率高但前期需同时砸钱买卡 + 砸钱做开发者生态，若获客爬坡慢，前期折旧空转亏损极重。",
+      params: [
+        {
+          name: "H20 8卡整机落地价与 5 年会计折旧",
+          value: "¥125万/台 → ¥25.0万/年折旧",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "同 C1/C2，整机报价参考财联社/36氪，5 年折旧参考 A 股上市算力公司年报。",
+          sourceRefs: [
+            { label: "巨潮资讯网 · 润泽科技(300442) / 协创数据(300857) 年报", url: "http://www.cninfo.com.cn/" }
+          ]
+        },
+        {
+          name: "面向开发者 API 零售定价基准",
+          value: "加权 ¥7.2/百万Token（官方价 7–8 折）",
+          tagType: "sourced",
+          tagLabel: "有数据来源",
+          source: "参考 DeepSeek / 智谱 / Kimi / 硅基流动公开 API 零售价目。",
+          sourceRefs: [
+            { label: "DeepSeek 官方 API 定价文档", url: "https://api-docs.deepseek.com/quick_start/pricing" },
+            { label: "月之暗面 Kimi 开放平台计费文档", url: "https://platform.moonshot.cn/docs/pricing/chat" }
+          ]
+        },
+        {
+          name: "公网流式带宽与开发者工单支持",
+          value: "¥6.8万/台·年（约占产值 10%）",
+          tagType: "estimated",
+          tagLabel: "行业预估",
+          source: "公网 API 出口带宽、鉴权计费网关及中小 B 客户运维摊销"
+        },
+        {
+          name: "开发生态流量爬坡与 2.0x 推理加速",
+          value: "利用率 ≥65% + 加速 ≥2.0x",
+          tagType: "target",
+          tagLabel: "需努力做到",
+          source: "重资产自持一旦开发者调用量起不来（利用率 <45%），高单价也救不了刚性折旧"
+        }
+      ]
     }
   },
 
@@ -472,6 +625,24 @@ const BENCHMARK_DATA = {
       recommended: true
     },
     {
+      id: "idle__maas",
+      code: "A3",
+      rowGroup: "A. 多机房闲时聚合",
+      colGroup: "3. 直面中小 B / 开发者 MaaS",
+      badge: "A3 · 零售高毛利（需防获客吞噬）",
+      name: "闲时聚合 → 直面中小 B / 开发者 MaaS",
+      supply: "低价闲时池 + Serverless 唤醒 + 自研加速",
+      billing: "直接向垂直应用/Agent 开发者按百万 Token 零售",
+      grossMarginGross: "48% – 66%",
+      grossMarginNet: "74% – 86%",
+      capexIntensity: "极轻（零折旧，但需投入开发者获客 CAC）",
+      investorPayback: "无资金方（名义毛利最高，净利看 CAC）",
+      keyLever: "零售单价高于批发 40%+、Serverless 消除长尾模型空转",
+      marginKiller: "免费体验金被薅、获客费用吃掉 15% 净利、长尾模型利用率低",
+      color: "#f59e0b",
+      recommended: false
+    },
+    {
       id: "investor__gpu_hour",
       code: "B1",
       rowGroup: "B. 1–2千万投资人代运营",
@@ -508,6 +679,24 @@ const BENCHMARK_DATA = {
       recommended: true
     },
     {
+      id: "investor__maas",
+      code: "B3",
+      rowGroup: "B. 1–2千万投资人代运营",
+      colGroup: "3. 直面中小 B / 开发者 MaaS",
+      badge: "B3 · 哑铃组合（去大厂依赖）",
+      name: "投资人代运营 → 直面中小 B / 开发者 MaaS",
+      supply: "资金方共建稳定推理节点 + 平台品牌 API 运营",
+      billing: "零售开源 API，与资金方按 32%/68% 分润",
+      grossMarginGross: "22% – 36%",
+      grossMarginNet: "62% – 78%",
+      capexIntensity: "轻资产扩张（去大厂依赖，但需自建 B 端获客）",
+      investorPayback: "中等（约 32–38 个月，取决于开发者调用爬坡）",
+      keyLever: "摆脱单一模型大厂议价绑架，与 B2 混部形成“哑铃结构”",
+      marginKiller: "中小 B 流量碎片化拉低集群利用率、长尾工单运维重",
+      color: "#c084fc",
+      recommended: false
+    },
+    {
       id: "self__gpu_hour",
       code: "C1",
       rowGroup: "C. 对照：自购重资产",
@@ -541,6 +730,24 @@ const BENCHMARK_DATA = {
       keyLever: "2.4x+ 推理加速对冲表内折旧、承接最高等级 SLA 订单",
       marginKiller: "扩张受限于自有资金规模、GPU 换代贬值风险全由自身承担",
       color: "#0ea5e9",
+      recommended: false
+    },
+    {
+      id: "self__maas",
+      code: "C3",
+      rowGroup: "C. 对照：自购重资产",
+      colGroup: "3. 直面中小 B / 开发者 MaaS",
+      badge: "C3 · 重资产公有云 MaaS 对照",
+      name: "自购重资产 → 直面中小 B / 开发者 MaaS",
+      supply: "自有资金建高标准集群 + 自建开发者 API 平台",
+      billing: "面向全网中小 B / 开发者按 Token 零售",
+      grossMarginGross: "40% – 58%",
+      grossMarginNet: "不适用（自持硬件）",
+      capexIntensity: "极重（重硬件 CapEx + 重生态营销双投入）",
+      investorPayback: "约 24–32 个月（前提是开发者生态流量足够大）",
+      keyLever: "零售定价权 + 全栈加速优化，头部云大厂核心模式",
+      marginKiller: "流量爬坡慢导致重资产空转折旧、API 零售价格战",
+      color: "#0284c7",
       recommended: false
     }
   ],
@@ -942,7 +1149,7 @@ const BENCHMARK_DATA = {
       cabinetCostYearWan: 3.6, // 超高密/液冷机柜分摊
       marketCardHourPrice: 22.0, // 稀缺旗舰按时基准 元/卡/小时
       baseTokensPerCardSec: 680, // 4.8 TB/s HBM3e 超高带宽，超大MoE与长上下文旗舰吞吐
-      depreciationMonths: 36,
+      depreciationMonths: 60, // 对齐A股上市算力公司5年会计折旧政策
       capexRatioHardware: 0.78,
       fitNote: "满血旗舰 MoE / 超长上下文高溢价推理；单机门槛高，1500万约配 4–5 台（32–40卡）"
     },
@@ -956,7 +1163,7 @@ const BENCHMARK_DATA = {
       cabinetCostYearWan: 2.4, // 万元/台/年（高密机柜分摊）
       marketCardHourPrice: 7.5, // 市场弹性卡时基准价 元/卡/小时
       baseTokensPerCardSec: 300, // 单卡未加速基准综合有效吞吐 tokens/s（输入输出3:1加权）
-      depreciationMonths: 36,
+      depreciationMonths: 60, // 对齐A股上市算力公司5年会计折旧政策
       capexRatioHardware: 0.78,
       fitNote: "国内最主流合规大显存推理卡，DeepSeek 满血主力；1500万约配 10–11 台（80–88卡）"
     },
@@ -970,7 +1177,7 @@ const BENCHMARK_DATA = {
       cabinetCostYearWan: 2.4,
       marketCardHourPrice: 4.5, // 公开市场租金亲民，政企/算力券补贴项目具额外溢价
       baseTokensPerCardSec: 215, // 经 MindIE / vLLM-Ascend 适配后的基准推理吞吐
-      depreciationMonths: 36,
+      depreciationMonths: 60,
       capexRatioHardware: 0.76,
       fitNote: "政企/国央企信创刚需，可叠加地方算力券补贴；需自研 CANN 算子适配降本，1500万约配 8 台（64卡）"
     },
@@ -984,7 +1191,7 @@ const BENCHMARK_DATA = {
       cabinetCostYearWan: 3.0,
       marketCardHourPrice: 10.5,
       baseTokensPerCardSec: 440,
-      depreciationMonths: 36,
+      depreciationMonths: 60,
       capexRatioHardware: 0.76,
       fitNote: "国产高阶大模型训练/推理主力，适合承接大厂国产推理外采长约；1500万约配 5–6 台（40–48卡）"
     },
@@ -998,22 +1205,23 @@ const BENCHMARK_DATA = {
       cabinetCostYearWan: 1.8,
       marketCardHourPrice: 2.1, // 弹性卡时基准价 元/卡/小时
       baseTokensPerCardSec: 95, // 适合7B-32B蒸馏/中小模型推理
-      depreciationMonths: 30,
+      depreciationMonths: 48,
       capexRatioHardware: 0.80,
       fitNote: "适合 7B–32B 蒸馏模型/AIGC/开发测试，资金回本最快但卡多运维重；1500万约配 54 台（432卡）"
     }
   },
 
-  // MECE 3×2 商业模式场景矩阵（供给模式 3 类 × 变现路径 2 类，相互独立、完全穷尽）
+  // MECE 3×3 商业模式场景矩阵（供给模式 3 类 × 变现路径 3 类 = 9 种互斥且穷尽组合）
   meceMatrix: {
     rows: [
       { id: "idle", code: "A", label: "多机房闲时聚合", sub: "零CapEx · 轻资产" },
-      { id: "investor", code: "B", label: "1–2千万投资人代运营", sub: "表外购卡 · 托管分润" },
+      { id: "investor", code: "B", label: "1–2千万投资人代运营", sub: "H200/H20/昇腾/4090" },
       { id: "self", code: "C", label: "对照：自购重资产", sub: "100%表内折旧" }
     ],
     cols: [
-      { id: "gpu_hour", num: "1", label: "变现路径 1 · 企业弹性 GPU 卡时", sub: "靠调度软件赚弹性与潮汐差价" },
-      { id: "token", num: "2", label: "变现路径 2 · 开源加速 → 模型厂商批发 Token", sub: "靠推理加速倍率把卡时转化为高产值 Token" }
+      { id: "gpu_hour", num: "1", label: "路径 1 · 企业弹性 GPU 卡时", sub: "调度软件赚弹性与潮汐差价" },
+      { id: "token", num: "2", label: "路径 2 · 头部模型厂商批发 Token", sub: "大B波峰兜底/套利 · 零CAC高利用" },
+      { id: "maas", num: "3", label: "路径 3 · 直面中小B/开发者 MaaS", sub: "零售高单价 · 需权衡CAC与长尾空转" }
     ],
     cells: {
       "idle__gpu_hour": {
@@ -1029,6 +1237,8 @@ const BENCHMARK_DATA = {
           utilization: 74,
           accelMultiplier: 1.0,
           tokenPricePerM: 4.8,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 94,
           operatorShare: 30,
           idleBuyRatio: 48,
@@ -1038,9 +1248,9 @@ const BENCHMARK_DATA = {
       },
       "idle__token": {
         code: "A2",
-        title: "闲时聚合 → 加速批发 Token",
-        tagline: "低价拿卡 + 加速倍率 · 毛利天花板",
-        desc: "【A2 极致套利型】用低价闲时 H20 算力池 + 2.3x 自研推理加速引擎，承接头部模型厂商波峰 Token 订单，实现最高总额法毛利。",
+        title: "闲时聚合 → 批发 Token",
+        tagline: "低价拿卡 + 加速倍率 · 大B套利",
+        desc: "【A2 极致套利型】用低价闲时 H20 算力池 + 2.3x 自研推理加速引擎，承接头部模型厂商波峰 Token 订单，零获客成本实现高毛利。",
         config: {
           supplyMode: "idle",
           monetizationMode: "token",
@@ -1049,6 +1259,8 @@ const BENCHMARK_DATA = {
           utilization: 80,
           accelMultiplier: 2.3,
           tokenPricePerM: 5.0,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 95,
           operatorShare: 30,
           idleBuyRatio: 48,
@@ -1056,9 +1268,31 @@ const BENCHMARK_DATA = {
           accountingMethod: "gross"
         }
       },
+      "idle__maas": {
+        code: "A3",
+        title: "闲时聚合 → 中小B MaaS",
+        tagline: "零售高单价 · 需扣赠金与CAC",
+        desc: "【A3 零售高毛利型】用低价闲时算力 + 2.0x 推理加速直接面向中小 B / Agent 开发者零售开源 API（¥7.2/百万），表观毛利最高但需扣减 12% 获客赠金并治理长尾利用率。",
+        config: {
+          supplyMode: "idle",
+          monetizationMode: "maas",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 66,
+          accelMultiplier: 2.0,
+          tokenPricePerM: 5.0,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
+          cardPriceDiscount: 95,
+          operatorShare: 32,
+          idleBuyRatio: 48,
+          electricityPrice: 0.52,
+          accountingMethod: "gross"
+        }
+      },
       "investor__gpu_hour": {
         code: "B1",
-        title: "投资人代运营 → 弹性卡时",
+        title: "代运营 → 弹性卡时",
         tagline: "检验纯卡时能否撑起资金方回本",
         desc: "【B1 代运营基础型】1,500 万投资人共建 H20 集群，纯靠企业弹性 GPU 卡时出租，重点观察资金方回本周期是否过长。",
         config: {
@@ -1069,6 +1303,8 @@ const BENCHMARK_DATA = {
           utilization: 76,
           accelMultiplier: 1.0,
           tokenPricePerM: 5.0,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 96,
           operatorShare: 25,
           idleBuyRatio: 48,
@@ -1078,8 +1314,8 @@ const BENCHMARK_DATA = {
       },
       "investor__token": {
         code: "B2",
-        title: "投资人代运营 → 加速批发 Token",
-        tagline: "加速提产值 · 缩短资金方回本至~32月",
+        title: "代运营 → 批发 Token",
+        tagline: "加速提产值 · 资金方~32月回本",
         desc: "【B2 代运营飞轮型】投资人出资 1,500 万建 H20 推理节点，平台部署 2.4x 推理加速向头部模型厂商批发 Token，兼顾资金方回本与平台高净额毛利。",
         config: {
           supplyMode: "investor",
@@ -1089,8 +1325,32 @@ const BENCHMARK_DATA = {
           utilization: 78,
           accelMultiplier: 2.4,
           tokenPricePerM: 5.8,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 95,
           operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.52,
+          accountingMethod: "gross"
+        }
+      },
+      "investor__maas": {
+        code: "B3",
+        title: "代运营 → 中小B MaaS",
+        tagline: "去大厂依赖 · 与B2组哑铃结构",
+        desc: "【B3 哑铃去依赖型】投资人出资建稳定推理节点，平台以自有 MaaS 品牌直供中小 B / 开发者 API（零售 ¥7.2/百万），摆脱单一模型大厂议价权绑架。",
+        config: {
+          supplyMode: "investor",
+          monetizationMode: "maas",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 66,
+          accelMultiplier: 2.1,
+          tokenPricePerM: 5.8,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
+          cardPriceDiscount: 95,
+          operatorShare: 32,
           idleBuyRatio: 48,
           electricityPrice: 0.52,
           accountingMethod: "gross"
@@ -1109,6 +1369,8 @@ const BENCHMARK_DATA = {
           utilization: 78,
           accelMultiplier: 1.0,
           tokenPricePerM: 5.0,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 96,
           operatorShare: 30,
           idleBuyRatio: 48,
@@ -1118,8 +1380,8 @@ const BENCHMARK_DATA = {
       },
       "self__token": {
         code: "C2",
-        title: "自购重资产 → 加速批发 Token",
-        tagline: "自有硬件靠软件加速突破毛利上限",
+        title: "自购重资产 → 批发 Token",
+        tagline: "自有硬件靠加速突破折旧上限",
         desc: "【C2 自建 Token 工厂】自有资金建设 H20 推理集群并叠加 2.4x 推理加速引擎批发 Token，验证软件加速如何把重资产毛利从 20% 拉升至 40%+。",
         config: {
           supplyMode: "self",
@@ -1129,6 +1391,30 @@ const BENCHMARK_DATA = {
           utilization: 80,
           accelMultiplier: 2.4,
           tokenPricePerM: 5.6,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
+          cardPriceDiscount: 95,
+          operatorShare: 30,
+          idleBuyRatio: 48,
+          electricityPrice: 0.50,
+          accountingMethod: "gross"
+        }
+      },
+      "self__maas": {
+        code: "C3",
+        title: "自购重资产 → 中小B MaaS",
+        tagline: "云大厂重资产零售 MaaS 对照",
+        desc: "【C3 重资产公有云 MaaS】自有资金建集群并自建开发者生态零售 API，名义毛利高但前期同时承担重折旧与获客营销双压力。",
+        config: {
+          supplyMode: "self",
+          monetizationMode: "maas",
+          hardware: "h20",
+          investmentWan: 1500,
+          utilization: 66,
+          accelMultiplier: 2.1,
+          tokenPricePerM: 5.6,
+          maasPricePerM: 7.2,
+          maasCacRatio: 12,
           cardPriceDiscount: 95,
           operatorShare: 30,
           idleBuyRatio: 48,

@@ -382,9 +382,13 @@
     // 单卡小时变现产值（元/卡/小时）
     let revenuePerCardHour = 0;
     if (cfg.monetizationMode === "token") {
-      // 单卡每秒有效吞吐 * 3600 / 1e6 = 百万Tokens/卡/小时
       const millionTokensPerCardHr = (spec.baseTokensPerCardSec * cfg.accelMultiplier * 3600) / 1e6;
       revenuePerCardHour = millionTokensPerCardHr * cfg.tokenPricePerM;
+    } else if (cfg.monetizationMode === "maas") {
+      const millionTokensPerCardHr = (spec.baseTokensPerCardSec * cfg.accelMultiplier * 3600) / 1e6;
+      // 扣除免费体验金/渠道返点折让后的净实现零售单价
+      const netRealizedPrice = (cfg.maasPricePerM || 7.2) * (1 - (cfg.maasCacRatio || 0) / 100);
+      revenuePerCardHour = millionTokensPerCardHr * netRealizedPrice;
     } else {
       revenuePerCardHour = spec.marketCardHourPrice * (cfg.cardPriceDiscount / 100);
     }
@@ -402,9 +406,16 @@
     const annualDepreciationWan = actualInvestmentWan / (spec.depreciationMonths / 12);
 
     // 运营方直接交付运维与跨网带宽成本（万元/年）
-    // 包含网关、模型分发带宽、运维人效摊销
-    const bandwidthRatio = cfg.supplyMode === "idle" ? 0.055 : 0.032;
-    const opsFixedPerServer = cfg.monetizationMode === "token" ? 1.8 : 1.1; // 推理加速运维更重
+    // 中小B MaaS 公网流式出口与工单支持比大厂专线更高
+    const bandwidthRatio =
+      cfg.monetizationMode === "maas"
+        ? cfg.supplyMode === "idle"
+          ? 0.085
+          : 0.062
+        : cfg.supplyMode === "idle"
+        ? 0.055
+        : 0.032;
+    const opsFixedPerServer = cfg.monetizationMode === "gpu_hour" ? 1.1 : cfg.monetizationMode === "maas" ? 2.4 : 1.8;
     const operatorDirectOpsWan = poolGrossRevenueWan * bandwidthRatio + numServers * opsFixedPerServer;
 
     let recognizedRevenueWan = 0;
@@ -628,9 +639,13 @@
   // -------------------------
   function syncControlsVisibility() {
     const isToken = state.monetizationMode === "token";
-    document.getElementById("accelControlWrap").classList.toggle("hidden", !isToken);
+    const isMaas = state.monetizationMode === "maas";
+    const usesAccel = isToken || isMaas;
+    document.getElementById("accelControlWrap").classList.toggle("hidden", !usesAccel);
     document.getElementById("tokenPriceWrap").classList.toggle("hidden", !isToken);
-    document.getElementById("cardDiscountWrap").classList.toggle("hidden", isToken);
+    document.getElementById("maasPriceWrap").classList.toggle("hidden", !isMaas);
+    document.getElementById("maasCacWrap").classList.toggle("hidden", !isMaas);
+    document.getElementById("cardDiscountWrap").classList.toggle("hidden", usesAccel);
 
     document.getElementById("operatorShareWrap").classList.toggle("hidden", state.supplyMode !== "investor");
     document.getElementById("idleBuyWrap").classList.toggle("hidden", state.supplyMode !== "idle");
@@ -652,6 +667,8 @@
     document.getElementById("utilSlider").value = state.utilization;
     document.getElementById("accelSlider").value = state.accelMultiplier;
     document.getElementById("tokenPriceSlider").value = state.tokenPricePerM;
+    document.getElementById("maasPriceSlider").value = state.maasPricePerM;
+    document.getElementById("maasCacSlider").value = state.maasCacRatio;
     document.getElementById("cardDiscountSlider").value = state.cardPriceDiscount;
     document.getElementById("operatorShareSlider").value = state.operatorShare;
     document.getElementById("idleBuySlider").value = state.idleBuyRatio;
@@ -661,6 +678,8 @@
     document.getElementById("utilVal").textContent = `${state.utilization}%`;
     document.getElementById("accelVal").textContent = `${Number(state.accelMultiplier).toFixed(1)}x`;
     document.getElementById("tokenPriceVal").textContent = `¥${Number(state.tokenPricePerM).toFixed(1)} / 百万`;
+    document.getElementById("maasPriceVal").textContent = `¥${Number(state.maasPricePerM).toFixed(1)} / 百万`;
+    document.getElementById("maasCacVal").textContent = `${state.maasCacRatio}%`;
     document.getElementById("cardDiscountVal").textContent = `${state.cardPriceDiscount}%`;
     document.getElementById("operatorShareVal").textContent = `${state.operatorShare}%`;
     document.getElementById("idleBuyVal").textContent = `${state.idleBuyRatio}%`;
@@ -730,11 +749,13 @@
     Object.assign(state, cell.config);
 
     if (state.regime === "stress") {
-      // 统一叠加压力测试冲击：利用率跌至 52%、Token 价打 65 折 / 卡时打 78 折、加速受限于 1.5x、电价升至 0.78、闲时拿卡成本升至 58%
       state.utilization = 52;
       state.tokenPricePerM = +(Math.max(2.2, cell.config.tokenPricePerM * 0.65)).toFixed(1);
+      state.maasPricePerM = +(Math.max(3.2, (cell.config.maasPricePerM || 7.2) * 0.65)).toFixed(1);
+      state.maasCacRatio = Math.min(24, (cell.config.maasCacRatio || 12) + 8);
       state.cardPriceDiscount = Math.max(68, cell.config.cardPriceDiscount - 18);
-      state.accelMultiplier = cell.config.monetizationMode === "token" ? Math.min(cell.config.accelMultiplier, 1.5) : 1.0;
+      state.accelMultiplier =
+        cell.config.monetizationMode !== "gpu_hour" ? Math.min(cell.config.accelMultiplier, 1.5) : 1.0;
       state.idleBuyRatio = Math.min(72, cell.config.idleBuyRatio + 10);
       state.electricityPrice = 0.78;
     }
@@ -836,6 +857,8 @@
       ["utilSlider", "utilization", Number],
       ["accelSlider", "accelMultiplier", Number],
       ["tokenPriceSlider", "tokenPricePerM", Number],
+      ["maasPriceSlider", "maasPricePerM", Number],
+      ["maasCacSlider", "maasCacRatio", Number],
       ["cardDiscountSlider", "cardPriceDiscount", Number],
       ["operatorShareSlider", "operatorShare", Number],
       ["idleBuySlider", "idleBuyRatio", Number],
@@ -953,7 +976,7 @@
     // 慢卡木桶可拉低有效吞吐 15%，权重本地缓存+带宽集采可省 40% 带宽费
     // -----------------------------------------
     const slowCardRes =
-      state.monetizationMode === "token"
+      state.monetizationMode === "token" || state.monetizationMode === "maas"
         ? computeEconomics({ ...state, accelMultiplier: clamp(+(state.accelMultiplier * 0.85).toFixed(2), 1.0, 3.2) })
         : computeEconomics({ ...state, utilization: clamp(state.utilization - 8, 35, 95) });
     const badBwPenaltyWan = baseRes.poolGrossRevenueWan * 0.03;
@@ -1000,7 +1023,7 @@
     // -----------------------------------------
     // 环节 04：推理加速与 Token 工厂（PD分离 · 全局KV Cache · FP8量化 · 投机解码）
     // -----------------------------------------
-    if (state.monetizationMode === "token") {
+    if (state.monetizationMode === "token" || state.monetizationMode === "maas") {
       const lowAcc = clamp(+(state.accelMultiplier * 0.62).toFixed(1), 1.0, 3.2);
       const highAcc = clamp(+(state.accelMultiplier * 1.35).toFixed(1), 1.0, 3.2);
       const low04R = computeEconomics({ ...state, accelMultiplier: lowAcc });
@@ -1018,7 +1041,6 @@
         highVal: pickVal(high04R)
       });
     } else {
-      // 在纯卡时模式下，展示“升级叠加推理加速转为 Token 工厂”的跨代跃升潜力
       const upgradeTokenR = computeEconomics({ ...state, monetizationMode: "token", accelMultiplier: 2.2 });
       tests.push({
         stageId: "inference",
@@ -1035,7 +1057,7 @@
     }
 
     // -----------------------------------------
-    // 环节 05：商业定价与客户经营（波峰溢价 · I/O比风控 · 哑铃客户结构）
+    // 环节 05：商业定价与客户经营（波峰溢价 · I/O比风控 · MaaS零售价与赠金CAC）
     // -----------------------------------------
     if (state.monetizationMode === "token") {
       const lowTok = clamp(+(state.tokenPricePerM * 0.72).toFixed(1), 2.0, 10.0);
@@ -1051,6 +1073,23 @@
         baseText: `¥${Number(state.tokenPricePerM).toFixed(1)}/百万`,
         lowText: `价格战/CoT亏损跌至 ¥${lowTok.toFixed(1)}`,
         highText: `波峰溢价+中小B提至 ¥${highTok.toFixed(1)}`,
+        lowVal: pickVal(low05R),
+        highVal: pickVal(high05R)
+      });
+    } else if (state.monetizationMode === "maas") {
+      const lowP = clamp(+(state.maasPricePerM * 0.72).toFixed(1), 3.0, 14.0);
+      const highP = clamp(+(state.maasPricePerM * 1.2).toFixed(1), 3.0, 14.0);
+      const low05R = computeEconomics({ ...state, maasPricePerM: lowP, maasCacRatio: clamp(state.maasCacRatio + 8, 0, 25) });
+      const high05R = computeEconomics({ ...state, maasPricePerM: highP, maasCacRatio: clamp(state.maasCacRatio - 6, 0, 25) });
+      tests.push({
+        stageId: "commercial",
+        step: "05",
+        name: "商业定价与客户经营（MaaS 零售定价权 · 获客赠金 CAC 控制）",
+        ctrlType: "external",
+        ctrlLabel: "内外博弈",
+        baseText: `¥${Number(state.maasPricePerM).toFixed(1)} · 赠金${state.maasCacRatio}%`,
+        lowText: `零售跌至¥${lowP.toFixed(1)}且赠金升至${clamp(state.maasCacRatio + 8, 0, 25)}%`,
+        highText: `提价至¥${highP.toFixed(1)}且赠金压至${clamp(state.maasCacRatio - 6, 0, 25)}%`,
         lowVal: pickVal(low05R),
         highVal: pickVal(high05R)
       });
