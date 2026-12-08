@@ -174,58 +174,73 @@
   });
 
   // -------------------------
-  // 3. 四大运营方向卡片与对比表
+  // 3. MECE 3×2 六大商业组合矩阵与对比表（与 Section 05 A1–C2 严格一致）
   // -------------------------
   function renderDirections() {
     const grid = document.getElementById("directionsGrid");
     const tbody = document.getElementById("directionsTableBody");
+    const byId = Object.fromEntries(BENCHMARK_DATA.directions.map((d) => [d.id, d]));
+    const m = BENCHMARK_DATA.meceMatrix;
 
-    grid.innerHTML = BENCHMARK_DATA.directions
-      .map(
-        (d) => `
-      <div class="dir-card" style="--dir-color:${d.color};">
-        <span class="dir-badge">${d.badge}</span>
-        <h3 class="dir-name">${d.name}</h3>
-        <div class="dir-margin-box">
-          <span>总额法毛利</span>
-          <strong>${d.grossMarginGross}</strong>
-        </div>
-        <div class="score-bars">
-          ${renderScoreRow("毛利弹性", d.score.margin)}
-          ${renderScoreRow("扩张速度", d.score.scalability)}
-          ${renderScoreRow("技术壁垒", d.score.moat)}
-          ${renderScoreRow("现金流稳", d.score.cashflow)}
-        </div>
-      </div>
-    `
-      )
-      .join("");
+    let html = `<div class="mece-corner">算力供给来源 \\ 下游变现路径</div>`;
+    m.cols.forEach((c) => {
+      html += `<div class="mece-col-head"><strong>${c.label}</strong><span>${c.sub}</span></div>`;
+    });
+
+    m.rows.forEach((r) => {
+      html += `<div class="mece-row-head"><strong>${r.code}. ${r.label}</strong><span>${r.sub}</span></div>`;
+      m.cols.forEach((c) => {
+        const d = byId[`${r.id}__${c.id}`];
+        html += `
+          <div class="dir-card ${d.recommended ? "dir-card-rec" : ""}" style="--dir-color:${d.color};">
+            <div class="dir-card-top">
+              <span class="dir-badge">${d.badge}</span>
+              ${d.recommended ? `<span class="dir-rec-pill">核心推荐</span>` : ""}
+            </div>
+            <h3 class="dir-name">${d.name}</h3>
+            <div class="dir-dual-margins">
+              <div class="dir-margin-pill">
+                <span>总额法</span>
+                <strong>${d.grossMarginGross}</strong>
+              </div>
+              <div class="dir-margin-pill">
+                <span>净额法</span>
+                <strong style="color:var(--text);">${d.grossMarginNet}</strong>
+              </div>
+            </div>
+            <div class="dir-meta-line"><strong>杠杆：</strong>${d.keyLever}</div>
+            <div class="dir-meta-line dir-killer"><strong>杀手：</strong>${d.marginKiller}</div>
+            <button type="button" class="dir-sim-link" data-sim-cell="${d.id}">代入模拟器验证 ${d.code} ↘</button>
+          </div>
+        `;
+      });
+    });
+
+    grid.innerHTML = html;
+
+    grid.querySelectorAll(".dir-sim-link").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyMeceCell(btn.dataset.simCell, "normal");
+        document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
+      });
+    });
 
     tbody.innerHTML = BENCHMARK_DATA.directions
       .map(
         (d) => `
       <tr>
-        <td><strong style="color:${d.color};">${d.name}</strong></td>
+        <td><strong style="color:${d.color};">${d.code} · ${d.name}</strong></td>
         <td>${d.supply}</td>
         <td>${d.billing}</td>
-        <td><strong>${d.grossMarginGross}</strong></td>
-        <td>${d.grossMarginNet}</td>
+        <td style="white-space:nowrap;"><strong>${d.grossMarginGross}</strong></td>
+        <td style="white-space:nowrap;">${d.grossMarginNet}</td>
+        <td>${d.capexIntensity}<br><span style="color:var(--text-dim);font-size:11.5px;">${d.investorPayback}</span></td>
         <td>${d.keyLever}</td>
         <td>${d.marginKiller}</td>
       </tr>
     `
       )
       .join("");
-  }
-
-  function renderScoreRow(label, val) {
-    return `
-      <div class="score-row">
-        <span>${label}</span>
-        <div class="score-track"><div class="score-fill" style="width:${val}%"></div></div>
-        <span>${val}</span>
-      </div>
-    `;
   }
 
   // -------------------------
