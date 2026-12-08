@@ -141,11 +141,6 @@ const GLOSSARY_TERMS = {
     cat: "财务术语",
     def: "硬件采购价 + 3–5 年内的电费、机柜托管、网络、运维与维护等全生命周期总支出。"
   },
-  "MECE": {
-    full: "Mutually Exclusive, Collectively Exhaustive",
-    cat: "分析框架",
-    def: "“相互独立、完全穷尽”的结构化拆解原则：分类之间不重叠，且合在一起覆盖全部可能场景。"
-  },
   "SLA": {
     full: "Service Level Agreement（服务等级协议）",
     cat: "运营术语",
