@@ -2294,3 +2294,19 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* 独立行业报告入口在移动端保留 */
+.report-link { color: var(--cyan); font-size: 14px; font-weight: 650; white-space: nowrap; text-decoration: none; }
+.report-link:hover { text-decoration: underline; }
+.topbar .theme-btn { white-space: nowrap; }
+@media (max-width: 1080px) {
+  .topbar-inner { flex-wrap: wrap; gap: 6px 12px; }
+  .topbar .nav-links { order: 4; width: 100%; justify-content: space-between; }
+  .report-link { margin-left: auto; }
+}
+@media (max-width: 480px) {
+  .topbar-inner { padding: 10px 12px; gap: 6px; }
+  .topbar .brand { font-size: 13px; gap: 6px; }
+  .topbar .theme-text { display: none; }
+  .topbar .theme-btn { font-size: 16px; padding: 4px 9px; }
+}

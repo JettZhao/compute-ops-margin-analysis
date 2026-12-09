@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中国算力行业现状｜供需、交易与经营回报</title>
+  <link rel="stylesheet" href="styles.css?v=20261209-report">
+  <link rel="stylesheet" href="industry.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-dot"></span>AI 算力运营 · 毛利拆析</a>
+    <a class="report-link" href="index.html">← 返回首页</a>
+    <nav class="nav-links" aria-label="行业报告目录">
+      <a href="#overview">供需概况</a><a href="#capacity">闲置调查</a><a href="#sales">交易与交付</a><a href="#margin">转租盈亏</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" title="切换深浅主题" aria-label="切换深浅主题" type="button"><span class="theme-icon">☾</span><span class="theme-text">深色终端</span></button>
+  </div>
+</header>
+<main class="container">
+  <section id="overview">
+    <div class="date">行业研究　/　中国境内 · AI 智算<span>2026 年 12 月 9 日</span></div>
+    <h1>中国算力行业现状</h1>
+    <div class="split lead">
+      <div>
+        <h2>为什么模型厂商缺卡，<br>地方机房却有空余？</h2>
+        <p>全国智能算力在扩张，但客户要在指定时间、地点和预算内跑完特定任务。显存、互联、软件适配和交付期限，任何一项不满足，空着的卡也接不了订单。</p>
+        <p>对中小运营商，最先要验证的是<strong>哪类任务能在现有设备上稳定交付，客户愿意付多少钱。</strong></p>
+      </div>
+      <figure>
+        <figcaption>全国智能算力规模 <small>FP16 · EFLOPS</small></figcaption>
+        <div class="headline">2,592 <strong>同比增长 146%</strong></div>
+        <div class="bar"><span>2025.09</span><i style="--w:40.66%"></i><b>≈1,054</b></div>
+        <div class="bar"><span>2026.06</span><i style="--w:84.3%"></i><b>2,185</b></div>
+        <div class="bar latest"><span>2026.09</span><i style="--w:100%"></i><b>2,592</b></div>
+        <small>来源为工信部<a href="https://www.ln.gov.cn/web/ywdt/rdgz/2026072709111257229/index.shtml">半年数据</a>及<a href="https://dzswgf.mofcom.gov.cn/news/43/2026/10/1792724696834.html">三季度数据</a>。首期按同比增幅反推，柱长从零起算。</small>
+      </figure>
+    </div>
+    <div class="columns">
+      <article><h3>训练需要连成一片的集群</h3>数千张分布在不同城市的卡，很难替代同一高速网络中的训练集群。跨节点通信和故障恢复会影响整个训练周期。<a href="https://desk.sh.gov.cn/zxfw/xwzx/20261202/9f9a4c9bafd64ffabc88cdf0a3893cc6.html">行业调查</a></article>
+      <article><h3>在线推理需要高峰时可用</h3>2026 年 7 月，Kimi 曾因算力紧张暂停部分新用户订阅。夜间空出的 GPU 无法补回白天已经超时的请求。<a href="https://finance.sina.com.cn/wm/2026-07-19/doc-iniikpey4889487.shtml">事件报道</a></article>
+      <article><h3>批处理可以错峰</h3>客服质检、文档解析和离线评测可约定次日交付。先核实客户允许的等待时间，再评估夜间能完成多少任务。<a href="https://developers.openai.com/api/docs/guides/batch">异步服务示例</a></article>
+    </div>
+  </section>
+
+  <section id="capacity">
+    <h2><em>01</em>哪些算力曾经闲置？</h2>
+    <p>机柜有电力余量、服务器没有租出、已租 GPU 没有满负荷运行，分别对应三种情况。只有确认资产方有权对外出租，才有可谈的供给。</p>
+    <div class="split">
+      <figure>
+        <figcaption>奥瑞德自持服务器出租率 <small>按台数统计</small></figcaption>
+        <div class="legend"><span>2025 年 12 月末</span><span>2026 年 5 月末</span></div>
+        <div class="pair"><b>A-Y · 安徽、宁夏、山东、新疆</b>
+          <div class="bar"><i style="--w:37.75%"></i><b>37.75%</b></div>
+          <div class="bar latest"><i style="--w:94.61%"></i><b>94.61%</b></div>
+        </div>
+        <div class="pair"><b>Z-Y · 新疆</b>
+          <div class="bar"><i style="--w:0%"></i><b>0%</b></div>
+          <div class="bar latest"><i style="--w:98.53%"></i><b>98.53%</b></div>
+        </div>
+        <small>据<a href="https://static.cninfo.com.cn/finalpage/2026-07-11/1225419530.PDF#page=9">奥瑞德问询回复</a>。型号已脱敏，不可据此推断 GPU 品牌。两期数据均为历史快照。</small>
+      </figure>
+      <div class="cases">
+        <h3>新疆等地 · 退租与交付空档</h3>
+        <p>A-Y 年末有 127 台未租出，其中涉及客户回款不良导致的 70 台订单终止。新疆 68 台新购 Z-Y 当时尚未开始服务。五个月后，两组出租率都超过 94%。</p>
+        <h3>华东 · 昇腾 910B2 临时放租</h3>
+        <p>2026 年 8 月，某机房放租 10 台，每台月租 1.2 万元，一年起租。设备临时空闲，资产方仍要求长约。<a href="https://news.smm.cn/live/detail/104056376">SMM 报价</a></p>
+        <h3>陕西 · 昇腾集群的软件适配</h3>
+        <p>某国企引入技术团队调优后，集群利用率据报道升至 80%–90%。项目未披露具体卡型，这类问题更适合先做技术服务。<a href="https://www.stcn.com/article/detail/4201678.html">证券时报调查</a></p>
+      </div>
+    </div>
+    <aside><strong>看懂分母</strong>　2026 年 6 月全国算力设施<a href="https://fjca.miit.gov.cn/xwdt/bsyw/art/2026/art_bf4cd4f5cbdd490c8e5e5b41a1fa4261.html">整体上架率为 71.4%</a>。不能由此推算有 28.6% 的 GPU 可供出租，也不能从几个项目推算全国缺口。</aside>
+  </section>
+
+  <section id="sales">
+    <h2><em>02</em>一台服务器怎样卖给客户？</h2>
+    <p>先确认谁拥有 GPU、谁有权签约。IDC 机房可能只提供机柜、电力、网络和维修。GPU 投资人可以直接出租，也可以授权运营商拆分销售。</p>
+    <div class="flow">
+      <div><b>资产方</b>提供可出租的整机</div><span>→</span>
+      <div><b>销售渠道</b>直销、招投标、中介撮合</div><span>→</span>
+      <div><b>交付与验收</b>试机、压测、确认权限</div><span>→</span>
+      <div><b>客户结算</b>按月、卡时或调用量</div>
+    </div>
+    <p>大客户可以直接整租，零散需求可由平台集中承接。<a href="https://news.smm.cn/live/detail/H4ZPATPQ5F3WFCXXSH3VJJPEA4GV7F25SN6FJYY">行业群里的报价</a>可能由多人转发，核实资源时应按机房、设备和授权方去重。<a href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12569481">利通电子半年报</a>披露的 38,000P 算力中，约 22,000P 来自转租。</p>
+    <div class="columns delivery">
+      <article><h3>整机独占</h3><div class="rack" aria-label="一个客户独占八张卡"><b>客户 A · 8 卡</b></div>客户取得约定的系统管理权限，自行部署模型。资产方按台收月租，负责硬件保障。适合有运维团队的长期客户。</article>
+      <article><h3>按卡分配</h3><div class="rack" aria-label="八张卡分给三个客户"><b>2 卡</b><b>2 卡</b><b>4 卡</b></div>平台在授权节点部署管理程序，或对接已有云平台。客户从镜像创建独立实例，平台负责隔离、调度和计费。<a href="https://autodl.com/docs/quick_start/">实例示例</a></article>
+      <article><h3>按推理结果交付</h3><div class="rack api"><b>请求 → 模型 → 结果</b></div>运营商管理模型和队列，客户拿到 API 密钥，按调用量或任务付费。签约前要测相同质量和延迟下的单位成本。<a href="https://help.aliyun.com/zh/pai/model-deployment">服务示例</a></article>
+    </div>
+  </section>
+
+  <section id="margin">
+    <h2><em>03</em>转租 H20，卖出多少卡时才能保本？</h2>
+    <p>以 2026 年 12 月 2 日<a href="https://suanli.mysteel.com/m/26120216/A77236615B6C4A36.html">京津冀 H20 96GB 单卡含税参考报价</a>为例。包月成本折合每小时 6.76 元，按需售价 8.60 元。假设每月 730 小时，每售出一小时另付 0.50 元运维费。</p>
+    <div class="split calc">
+      <div>
+        <label for="sold">实际售出率 <output id="rate" for="sold">80%</output></label>
+        <input id="sold" type="range" min="0" max="100" value="80" step="1">
+        <div class="scale"><span>0%</span><span>100%</span></div>
+        <small>售出率 = 客户付费卡时 ÷ 包月总卡时。未售出的时段仍需支付租金。</small>
+      </div>
+      <div aria-live="polite">
+        <strong>单卡每月收支差额</strong>
+        <div class="headline" id="profit">−204.40 元</div>
+        <div id="detail">收入 5,022.40 元，租金 4,934.80 元，运维 292.00 元</div>
+      </div>
+    </div>
+    <p><strong>保本线约为 83.46%。</strong> 计算方式为 6.76 ÷ (8.60 − 0.50)。这是固定报价下的简化测算，未计融资、税差、销售、坏账等支出。真实批量合同还要核实能否转租。</p>
+    <aside><strong>小机房共建前，先验证订单。</strong>　用现有设备试跑客户任务，记录各时段可售卡数、实际付费卡时和回款。只有在客户愿意持续付费、租金下跌后仍能覆盖成本时，再评估新增设备和投资人分成。</aside>
+    <a class="next" href="index.html#simulator">进入毛利模拟器，比较自建与代运营 →</a>
+  </section>
+</main>
+<script>
+  const theme = document.getElementById('themeToggle');
+  theme.onclick = () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    theme.querySelector('.theme-icon').textContent = dark ? '☀' : '☾';
+    theme.querySelector('.theme-text').textContent = dark ? '浅色报告' : '深色终端';
+  };
+  const sold = document.getElementById('sold');
+  const money = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function calculate() {
+    const hours = 730 * Number(sold.value) / 100;
+    const revenue = hours * 8.6, cost = 730 * 6.76, ops = hours * 0.5;
+    const profit = document.getElementById('profit');
+    profit.textContent = money.format(revenue - cost - ops) + ' 元';
+    profit.style.color = revenue >= cost + ops ? 'var(--emerald)' : 'var(--rose)';
+    document.getElementById('rate').textContent = sold.value + '%';
+    document.getElementById('detail').textContent = `收入 ${money.format(revenue)} 元，租金 ${money.format(cost)} 元，运维 ${money.format(ops)} 元`;
+  }
+  sold.oninput = calculate;
+  calculate();
+</script>
+</body>
+</html>
